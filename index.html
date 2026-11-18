@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b3d6e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<title>Rilievo incidenti stradali</title>
+<style>
+:root{--b:#0b3d6e;--b2:#e8f0f8;--r:#b3261e;--g:#1e7b34;--t:#1b1b1b;--m:#5d6670}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.4 system-ui,-apple-system,Roboto,sans-serif;color:var(--t);background:#f4f6f9}
+header{position:sticky;top:0;z-index:5;background:var(--b);color:#fff;padding:10px 12px 8px;padding-top:max(10px,env(safe-area-inset-top))}
+header h1{font-size:18px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hrow{display:flex;align-items:center;gap:6px}
+.hb{background:transparent;border:0;color:#fff;font-size:22px;padding:2px 8px;line-height:1}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;border:1px solid #ffffff70;background:transparent;color:#fff;border-radius:16px;padding:6px 12px;font-size:14px}
+.tabs button.on{background:#fff;color:var(--b);font-weight:600}
+main{padding:12px;padding-bottom:96px;max-width:820px;margin:auto}
+h2{font-size:20px;margin:4px 0 12px;color:var(--b)}
+.card{background:#fff;border-radius:10px;padding:12px;margin-bottom:12px;box-shadow:0 1px 3px #0002}
+.card h3{margin:0 0 10px;font-size:16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.fl{margin-bottom:10px}
+.fl>span{display:block;font-size:13px;color:var(--m);margin-bottom:3px}
+input,select,textarea{width:100%;font:inherit;padding:10px;border:1px solid #c5ccd6;border-radius:8px;background:#fff;color:inherit}
+textarea{resize:vertical}
+.row{display:flex;gap:6px;align-items:stretch}.row>input,.row>textarea{flex:1}
+.row>.btn{margin:0;flex:none;align-self:flex-start;min-height:44px}
+.btn{display:inline-block;border:0;border-radius:8px;padding:12px 14px;font:inherit;font-weight:600;background:var(--b);color:#fff;margin:4px 4px 4px 0;cursor:pointer}
+.btn.s{background:var(--b2);color:var(--b)}
+.btn.d{background:#fde8e6;color:var(--r)}
+.btn.sm{padding:8px 10px;font-size:14px}
+.blk{display:block;width:100%}
+fieldset{border:1px solid #c5ccd6;border-radius:8px;margin:0 0 10px;padding:4px 10px}
+legend{font-size:13px;color:var(--m)}
+.chk{display:flex;gap:10px;align-items:center;padding:6px 0}
+.chk input{width:22px;height:22px;flex:none}
+.nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:8px;padding:8px 12px;padding-bottom:max(8px,env(safe-area-inset-bottom));background:#fff;box-shadow:0 -1px 4px #0002;z-index:4}
+.nav .btn{flex:1;margin:0}
+.badge{font-size:12px;padding:2px 8px;border-radius:10px;background:#fff3cd;color:#7a5a00;white-space:nowrap}
+.badge.ok{background:#e3f4e7;color:var(--g)}
+.vitem{cursor:pointer}
+.vitem .t{font-weight:600}
+.hint{color:var(--m);font-size:14px;margin:4px 0 10px}
+.firma img{display:block;max-width:100%;height:90px;border:1px dashed #aaa;border-radius:6px;background:#fff;margin-bottom:4px}
+#modal .bg{position:fixed;inset:0;background:#0008;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+#modal .box{background:#fff;width:100%;max-width:820px;max-height:92vh;overflow:auto;border-radius:14px 14px 0 0;padding:14px;padding-bottom:max(14px,env(safe-area-inset-bottom))}
+.sk-tools{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
+.sk-tools button{border:1px solid #c5ccd6;background:#fff;border-radius:8px;padding:8px 10px;font-size:14px;color:inherit}
+.sk-tools button.on{background:var(--b);color:#fff;border-color:var(--b)}
+.sk-tools select{width:auto;padding:6px}
+canvas.sk{display:block;width:100%;background:#fff;border:1px solid #c5ccd6;border-radius:8px;touch-action:none}
+canvas.dn{display:block;width:100%;max-width:380px;background:#fff;border:1px solid #c5ccd6;border-radius:8px;touch-action:manipulation}
+canvas.fc{display:block;width:100%;height:220px;border:1px solid #c5ccd6;border-radius:8px;touch-action:none;background:#fff}
+.foto img{width:100%;border-radius:8px;display:block;margin-bottom:6px}
+pre.txt{white-space:pre-wrap;font:14px/1.45 system-ui,sans-serif;background:#f7f7f7;padding:10px;border-radius:8px}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:20px;z-index:30;font-size:14px;max-width:90%}
+.occ{margin-top:14px;padding-top:10px;border-top:2px solid var(--b2)}.occ h4{margin:0 0 8px;color:var(--b)}.sub{border-left:4px solid var(--b);background:#f7f9fc;border-radius:8px;padding:10px;margin-bottom:10px}.sub h3{font-size:15px}
+.warn{background:#fff3cd;color:#5c4400;padding:10px;border-radius:8px;margin-bottom:12px;font-size:14px}
+</style>
+</head>
+<body>
+<header id="top"></header>
+<main id="app"></main>
+<div id="modal"></div>
+<input type="file" id="fCam" accept="image/*" capture="environment" hidden>
+<input type="file" id="fGal" accept="image/*" multiple hidden>
+<input type="file" id="fImp" accept=".html,.htm,.json,text/html,application/json" hidden>
+<script>
+'use strict';
+const VERSIONE='1.3';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LET='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const pad=n=>String(n).padStart(2,'0');
+const oggi=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const adesso=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
+const fmtD=s=>{if(!s)return '';const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s);return m?m[3]+'/'+m[2]+'/'+m[1]:s};
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+
+/* ---------- archivio sul telefono (IndexedDB) ---------- */
+let DB=null;const MEM={verbali:new Map(),foto:new Map()};
+function openDB(){return new Promise(res=>{try{const r=indexedDB.open('rilievi-stradali',1);
+r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('verbali',{keyPath:'id'});d.createObjectStore('foto',{keyPath:'id'}).createIndex('vid','vid')};
+r.onsuccess=()=>{DB=r.result;res()};r.onerror=()=>res();}catch(e){res()}})}
+function tx(st,mode,fn){return new Promise((res,rej)=>{const t=DB.transaction(st,mode);let out;const r=fn(t.objectStore(st));if(r)r.onsuccess=()=>out=r.result;t.oncomplete=()=>res(out);t.onerror=()=>rej(t.error)})}
+const dbAll=st=>DB?tx(st,'readonly',s=>s.getAll()):Promise.resolve([...MEM[st].values()]);
+const dbPut=(st,v)=>DB?tx(st,'readwrite',s=>s.put(v)):Promise.resolve(MEM[st].set(v.id,v));
+const dbDel=(st,k)=>DB?tx(st,'readwrite',s=>s.delete(k)):Promise.resolve(MEM[st].delete(k));
+const fotoDi=vid=>DB?tx('foto','readonly',s=>s.index('vid').getAll(vid)).then(a=>a.sort((x,y)=>x.n-y.n)):Promise.resolve([...MEM.foto.values()].filter(f=>f.vid===vid).sort((x,y)=>x.n-y.n));
+
+/* ---------- struttura del modulo ---------- */
+const F=(k,l,t='text',o,se)=>({k,l,t,o,se});
+const ANAG=[F('cognome','Cognome'),F('nome','Nome'),F('nascita_luogo','Nato/a a'),F('nascita_data','Nato/a il','date'),
+ F('residenza','Residenza','area'),F('telefono','Telefono'),F('documento','Documento (tipo, numero, rilasciato da, il)')];
+const COND=[F('lesioni','Condizioni fisiche','sel',['Illeso','Ferito lieve','Ferito','Ferito grave','Deceduto','Rifiuta le cure']),
+ F('lesioni_desc','Descrizione delle lesioni / condizioni','area',2,x=>x.lesioni&&x.lesioni!=='Illeso'),
+ F('soccorso','Soccorso da / trasportato presso','text',null,x=>x.lesioni&&x.lesioni!=='Illeso')];
+const VGR=[{t:'Dati del veicolo',f:[
+ F('tipo','Tipo','sel',['Autovettura','Autocarro','Motociclo','Ciclomotore','Velocipede','Monopattino elettrico','Autobus','Autoarticolato / autotreno','Macchina agricola','Altro']),
+ F('marca','Marca'),F('modello','Modello'),F('targa','Targa'),F('telaio','Telaio'),F('colore','Colore'),
+ F('proprietario','Proprietario (generalità o ragione sociale)','area'),
+ F('assicurazione','Compagnia assicurativa'),F('polizza','N. polizza'),F('ass_scad','Scadenza copertura','date'),F('revisione','Ultima revisione','date')]},
+ {t:'Marcia e manovra',f:[F('prov','Proveniente da'),F('dir','Diretto verso'),
+ F('manovra','Manovra in atto','sel',['Procedeva regolarmente','Svolta a destra','Svolta a sinistra','Sorpasso','Inversione di marcia','Cambio di corsia','Retromarcia','Partenza da fermo','Fermo / in sosta','Immissione da area privata','Attraversamento intersezione','Altro']),
+ F('velocita','Velocità dichiarata / stimata (km/h)')]},
+ {t:'Danni e posizione finale',f:[F('danni','Danni riportati','area'),F('danni_pt','Posizione dei danni: tocca il disegno per segnare un punto, toccalo di nuovo per toglierlo','danni'),
+ F('urto','Punto d\'urto sul veicolo'),F('quiete','Posizione di quiete','area'),
+ F('destinazione','Destinazione del veicolo','sel',['Lasciato al conducente','Rimosso da soccorso stradale','Sottoposto a sequestro','Sottoposto a fermo amministrativo','Altro']),
+ F('note','Note','area')]}];
+const vTitolo=(x,i)=>'Veicolo '+LET[i]+((x.tipo||x.marca||x.targa)?' – '+[x.tipo,[x.marca,x.modello].filter(Boolean).join(' '),x.targa].filter(Boolean).join(', '):'');
+const TRIL='Dichiarazione ai fini del rilievo (sinistro senza rilevanza penale)',
+ T350S='Dichiarazioni spontanee della persona nei cui confronti si procede (art. 350 c. 7 c.p.p.)',
+ T350='Sommarie informazioni dalla persona nei cui confronti si procede, con il difensore (art. 350 cc. 1-4 c.p.p.)',
+ T351='Sommarie informazioni da persona informata sui fatti (art. 351 c. 1 c.p.p.)',
+ T351B='Sommarie informazioni da indagato/imputato in procedimento connesso o collegato (art. 351 c. 1-bis c.p.p.)';
+const TIPI=[TRIL,T350S,T350,T351,T351B];
+const TBREVE={[TRIL]:'ai fini del rilievo',[T350S]:'spontanee art. 350 c. 7',[T350]:'art. 350',[T351]:'art. 351',[T351B]:'art. 351 c. 1-bis'};
+const is350=x=>x.tipo_atto===T350,isSp=x=>x.tipo_atto===T350S,is351=x=>x.tipo_atto===T351,is351b=x=>x.tipo_atto===T351B;
+const difR=x=>is350(x)||is351b(x),indag=x=>is350(x)||isSp(x),sit=x=>is351(x)||is351b(x);
+const DIFESA=[F('dif_nome','Difensore (nome e foro)','text',null,difR),F('dif_tipo','Tipo di nomina','sel',['Di fiducia','D\'ufficio (art. 97 c. 3 c.p.p.)'],difR),
+ F('dif_avviso','Difensore avvisato (ora e modalità)','text',null,difR),F('dif_presente','Difensore presente all\'atto','chk',null,difR)];
+const AVV351=[F('av_fono','Avvisato del diritto di chiedere che le dichiarazioni siano documentate mediante riproduzione fonografica (art. 351 c. 1-quater c.p.p.)','chk',null,sit),
+ F('fono','Riproduzione fonografica','sel',['Non richiesta','Richiesta ed eseguita','Richiesta, non eseguita per indisponibilità di strumenti o di personale tecnico'],sit),
+ F('fono_rif','Riferimento della registrazione (file, supporto)','text',null,x=>sit(x)&&x.fono==='Richiesta ed eseguita'),
+ F('av_verita','Avvertito dell\'obbligo di rispondere secondo verità (art. 198 c.p.p., richiamato dagli artt. 351 c. 1 e 362 c.p.p.)','chk',null,is351),
+ F('av199','Prossimo congiunto della persona nei cui confronti si procede: avvertito della facoltà di astenersi (art. 199 c.p.p.)','chk',null,is351),
+ F('av90bis','Persona offesa: fornite le informazioni dell\'art. 90-bis c.p.p., compresa la facoltà di accedere ai programmi di giustizia riparativa (lett. p-bis)','chk',null,is351)];
+const isC=x=>x.ruolo==='Conducente',isT=x=>x.ruolo==='Trasportato';
+const POSTI=['Sedile anteriore destro','Sedile anteriore centrale','Sedile posteriore sinistro','Sedile posteriore centrale','Sedile posteriore destro','Sella posteriore (moto)','Altro'];
+const OCC=[F('ruolo','Ruolo','sel',['Conducente','Trasportato']),
+ F('posto','Posizione sul veicolo','sel',POSTI,isT),F('posto_altro','Specificare la posizione','text',null,x=>isT(x)&&x.posto==='Altro'),
+ ...ANAG,
+ F('patente','Patente (categoria, numero, rilasciata da, il)','text',null,isC),F('pat_scad','Scadenza patente','date',null,isC),
+ F('ritenuta','Cintura / casco / sistemi di ritenuta','sel',['Utilizzati','Non utilizzati','Non verificabile','Non pertinente']),
+ ...COND,
+ F('alcol','Accertamento alcolemico','sel',['Non eseguito','Negativo','Positivo','Rifiutato'],isC),
+ F('alcol_1','1ª prova (g/l, ora)','text',null,x=>isC(x)&&x.alcol&&x.alcol!=='Non eseguito'),F('alcol_2','2ª prova (g/l, ora)','text',null,x=>isC(x)&&x.alcol&&x.alcol!=='Non eseguito'),
+ F('droga','Accertamento sostanze stupefacenti','sel',['Non eseguito','Negativo','Positivo','Rifiutato','Richiesti accertamenti sanitari'],isC),
+ F('note','Note','area')];
+const occLab=x=>(x.ruolo||'Persona')+(isT(x)&&x.posto?' ('+(x.posto==='Altro'?(x.posto_altro||'altro'):x.posto.toLowerCase())+')':'')+': '+((((x.cognome||'')+' '+(x.nome||'')).trim())||'da compilare');
+const SINO=['Sì','No'];
+const SEZ=[
+{id:'intervento',t:'Intervento',f:[
+ F('protocollo','N. protocollo / registro'),F('data','Data incidente','date'),F('ora_inc','Ora presunta incidente','time'),
+ F('ora_chiamata','Ora richiesta intervento','time'),F('ora_arrivo','Ora arrivo sul posto','time'),
+ F('richiedente','Richiesta da (centrale, 112, privato…)'),F('pattuglia','Pattuglia / sigla'),
+ F('operatori','Operatori intervenuti (qualifica, cognome, nome)','area'),
+ F('altri_enti','Altri enti intervenuti','multi',['118','Vigili del Fuoco','Altre forze di polizia','Soccorso stradale','Ente proprietario della strada','Gestore autostradale']),
+ F('altri_enti_note','Dettagli altri enti (equipaggio, targa mezzo, orari)','area')]},
+{id:'luogo',t:'Luogo',f:[
+ F('comune','Comune'),F('provincia','Provincia'),F('localita','Località / frazione'),F('strada','Via / strada'),F('civico_km','Civico / km'),
+ F('abitato','Ambito','sel',['Centro abitato','Fuori centro abitato']),F('gps','Coordinate GPS','gps'),
+ F('tipo_strada','Tipo di strada','sel',['Urbana','Urbana di scorrimento','Extraurbana secondaria','Extraurbana principale','Autostrada','Strada locale / vicinale','Area privata ad uso pubblico']),
+ F('config','Andamento / configurazione','sel',['Rettilineo','Curva','Incrocio','Rotatoria','Intersezione semaforizzata','Passaggio a livello','Dosso','Galleria','Ponte / viadotto','Pendenza']),
+ F('carreggiate','Carreggiate','sel',['Unica','Separate']),F('sensi','Sensi di marcia','sel',['Doppio senso','Senso unico']),
+ F('corsie','Corsie per senso di marcia'),F('larghezza','Larghezza carreggiata (m)','num'),
+ F('pavimentazione','Pavimentazione','sel',['Asfalto','Cemento','Porfido / pavé','Sterrato']),
+ F('fondo','Stato del fondo','sel',['Asciutto','Bagnato','Viscido','Ghiacciato','Innevato','Sporco (olio, ghiaia, fango)']),
+ F('meteo','Condizioni meteo','sel',['Sereno','Nuvoloso','Pioggia','Nebbia','Neve','Grandine','Vento forte']),
+ F('luce','Illuminazione','sel',['Diurna','Crepuscolare','Notturna con illuminazione pubblica','Notturna senza illuminazione']),
+ F('visibilita','Visibilità','sel',['Buona','Ridotta','Scarsa']),F('traffico','Traffico','sel',['Scarso','Normale','Intenso','Congestionato']),
+ F('limite','Limite di velocità (km/h)'),F('semaforo','Impianto semaforico','sel',['Assente','Funzionante','Lampeggiante','Spento / guasto']),
+ F('segnaletica','Segnaletica verticale e orizzontale presente','area'),F('note_luogo','Ostacoli, cantieri, altre note','area')]},
+{id:'natura',t:'Natura',f:[
+ F('natura','Natura dell\'incidente','sel',['Scontro frontale','Scontro frontale-laterale','Scontro laterale','Tamponamento','Tamponamento a catena','Investimento di pedone','Urto con veicolo in sosta','Urto con ostacolo','Fuoriuscita di strada','Ribaltamento','Caduta da veicolo','Altro']),
+ F('natura_note','Descrizione sintetica','area'),
+ F('conseguenze','Conseguenze','sel',['Solo danni a cose','Con feriti','Con feriti gravi','Mortale']),
+ F('feriti_n','Numero feriti','num'),F('deceduti_n','Numero deceduti','num'),
+ F('ospedali','Feriti trasportati presso'),F('danni_terzi','Danni a cose di terzi / infrastrutture','area'),
+ F('rimozione','Rimozione veicoli e ripristino (ditta, ora)','area'),F('viabilita','Provvedimenti sulla viabilità (chiusure, deviazioni)','area')]},
+{id:'veicoli',t:'Veicoli e occupanti',rep:'veicoli',add:'Aggiungi veicolo',occ:1,hint:'Un riquadro per ogni veicolo coinvolto (se è uno solo, lascia solo il veicolo A). In ciascuno: dati del veicolo, conducente, trasportati con posizione e condizioni fisiche, danni.',lab:(x,i)=>vTitolo(x,i),f:VGR.flatMap(g=>g.f)},
+{id:'persone',t:'Pedoni e altri',rep:'persone',add:'Aggiungi pedone o altra persona',filtro:(x,v)=>!vlet(v,x.veicolo),hint:'Pedoni, proprietari non presenti e altre persone non a bordo di un veicolo. Conducenti e trasportati si inseriscono nella scheda del veicolo; i testimoni nella sezione Testimoni.',lab:(x,i)=>(x.ruolo?x.ruolo+': ':'')+(((x.cognome||'')+' '+(x.nome||'')).trim()||('Persona '+(i+1))),f:[
+ F('ruolo','Ruolo','sel',['Pedone','Proprietario non presente','Altro']),
+ ...ANAG,
+ F('comport','Posizione e comportamento al momento del fatto','area',3,x=>x.ruolo==='Pedone'),
+ ...COND,
+ F('alcol','Accertamento alcolemico','sel',['Non eseguito','Negativo','Positivo','Rifiutato'],x=>x.ruolo==='Pedone'),
+ F('droga','Accertamento sostanze stupefacenti','sel',['Non eseguito','Negativo','Positivo','Rifiutato','Richiesti accertamenti sanitari'],x=>x.ruolo==='Pedone'),
+ F('note','Note','area')]},
+{id:'dichiarazioni',t:'Dichiarazioni parti',rep:'dichiarazioni',add:'Aggiungi dichiarazione',hint:'Una scheda per ogni dichiarazione. Il tipo di atto stabilisce avvisi e garanzie: art. 350 c.p.p. per la persona nei cui confronti si procede (es. conducente in caso di lesioni stradali), art. 351 c.p.p. per trasportati, feriti e altre persone informate sui fatti.',lab:(x,i,v)=>'Dichiarazione '+(i+1)+(x.tipo_atto?' – '+TBREVE[x.tipo_atto]:'')+(x.dichiarante?' – '+pnome(v,x.dichiarante,true):''),f:[
+ F('tipo_atto','Tipo di atto','sel',TIPI),
+ F('n_63','Se durante un atto ex art. 351 emergono indizi di reato a carico del dichiarante, l\'atto va interrotto e il dichiarante avvertito che possono essere svolte indagini nei suoi confronti e invitato a nominare un difensore (art. 63 c.p.p.).','nota',null,is351),
+ F('n_350c5','Le notizie e indicazioni assunte sul posto senza difensore (art. 350 c. 5) non si verbalizzano né si utilizzano (art. 350 c. 6): non vanno inserite qui.','nota',null,x=>is350(x)||isSp(x)),
+ F('dichiarante','Dichiarante','persona'),
+ F('verbalizzante','Operatore di P.G. che assume l\'atto (ufficiale di P.G. per art. 350 cc. 1-4 e art. 351 c. 1-bis)'),
+ F('ora','Ora inizio','time'),F('ora_fine','Ora fine','time'),F('luogo_racc','Luogo'),F('interprete','Interprete (generalità e lingua)'),
+ ...DIFESA,
+ F('distanza','Atto a distanza, autorizzato dal P.M. con il consenso dell\'indagato e del difensore (art. 350 c. 4-bis c.p.p.)','chk',null,is350),
+ F('distanza_est','Estremi dell\'autorizzazione del P.M. e modalità del collegamento','text',null,x=>is350(x)&&x.distanza),
+ F('av64a','Avvertito che le sue dichiarazioni potranno sempre essere utilizzate nei suoi confronti (art. 64 c. 3 lett. a c.p.p.)','chk',null,difR),
+ F('av64b','Avvertito della facoltà di non rispondere ad alcuna domanda, salvo quanto previsto dall\'art. 66 c. 1, e che comunque il procedimento seguirà il suo corso (art. 64 c. 3 lett. b c.p.p.)','chk',null,difR),
+ F('av64c','Avvertito che, se renderà dichiarazioni su fatti che concernono la responsabilità di altri, assumerà in ordine a tali fatti l\'ufficio di testimone, salve le incompatibilità dell\'art. 197 e le garanzie dell\'art. 197-bis (art. 64 c. 3 lett. c c.p.p.)','chk',null,difR),
+ F('spont','Dichiarazioni rese spontaneamente, senza domande della P.G. (non utilizzabili nel dibattimento, salvo l\'art. 503 c. 3 c.p.p.)','chk',null,isSp),
+ F('dom','Domicilio dichiarato o eletto per le notificazioni (artt. 349 c. 3 e 161 c.p.p.)','area',2,indag),
+ F('recapiti','Recapiti: abitazione, lavoro, temporanea dimora, telefoni, e-mail (art. 349 c. 3 c.p.p.)','area',2,indag),
+ F('av161','Avvertito che le notificazioni successive alla prima, diverse dagli atti introduttivi del giudizio, saranno eseguite mediante consegna al difensore, e dell\'onere di indicare al difensore i propri recapiti (art. 161 c. 01 c.p.p.)','chk',null,indag),
+ ...AVV351,
+ F('non_rende','Non intende rendere dichiarazioni / si avvale della facoltà di non rispondere','chk'),
+ F('testo','Dichiarazione','area',8),
+ F('letto','Letto, confermato e sottoscritto','chk'),F('firma','Firma del dichiarante','firma'),F('rifiuta','Rifiuta di firmare','chk'),
+ F('firma_dif','Firma del difensore','firma',null,difR),F('firma_int','Firma dell\'interprete','firma',null,x=>!!x.interprete)]},
+{id:'testimoni',t:'Testimoni',rep:'testimoni',add:'Aggiungi testimone',pre:[F('no_testimoni','Non sono presenti testimoni','chk')],lab:(x,i)=>((x.cognome||'')+' '+(x.nome||'')).trim()||('Testimone '+(i+1)),f:[
+ F('tipo_atto','Tipo di atto','sel',[T351,TRIL]),
+ F('cognome','Cognome'),F('nome','Nome'),F('nascita_luogo','Nato/a a'),F('nascita_data','Nato/a il','date'),
+ F('residenza','Residenza','area'),F('telefono','Telefono'),F('documento','Documento (tipo, numero, rilasciato da, il)'),
+ F('posizione','Dove si trovava al momento del fatto','area'),F('rapporto','Rapporti con le parti'),
+ F('verbalizzante','Operatore di P.G. che assume l\'atto'),F('ora','Ora inizio','time'),F('ora_fine','Ora fine','time'),F('interprete','Interprete (generalità e lingua)'),
+ ...AVV351,
+ F('testo','Dichiarazione','area',8),
+ F('letto','Letto, confermato e sottoscritto','chk'),F('firma','Firma del testimone','firma'),F('rifiuta','Rifiuta di firmare','chk'),
+ F('firma_int','Firma dell\'interprete','firma',null,x=>!!x.interprete)]},
+{id:'rilievi',t:'Rilievi e misure',rep:'misure',add:'Aggiungi misura',pre:[
+ F('metodo','Metodo di rilievo','sel',['Rotella metrica','Distanziometro laser','Stazione totale','Fotogrammetria','Misto']),
+ F('riferimento','Punto fisso di riferimento (es. palo n., spigolo fabbricato)','area'),
+ F('tracce','Tracce di frenata / scarrocciamento','area'),F('detriti','Detriti, liquidi, frammenti','area'),
+ F('punto_urto','Punto d\'urto presunto (rispetto al riferimento)','area')],
+ hintRep:'Tabella delle misure',lab:(x,i)=>'Misura '+(i+1)+(x.descr?' – '+x.descr:''),f:[
+ F('descr','Descrizione'),F('da','Da'),F('a','A'),F('metri','Metri','num')]},
+{id:'schizzo',t:'Schizzo',special:'schizzo'},
+{id:'foto',t:'Foto',special:'foto'},
+{id:'dinamica',t:'Dinamica',top:'dinamica',hint:'Ricostruzione dell\'operatore intervenuto, basata su rilievi, stato dei luoghi e dichiarazioni.',f:[
+ F('dinamica','Ricostruzione della dinamica','area',12),
+ F('fattori','Elementi che hanno concorso (valutazione dell\'operatore)','multi',['Velocità non adeguata','Mancata precedenza','Mancato rispetto distanza di sicurezza','Distrazione / uso del telefono','Sorpasso irregolare','Inosservanza semaforo / segnaletica','Stato psicofisico alterato','Condizioni del fondo stradale','Scarsa visibilità','Guasto meccanico','Comportamento del pedone','Altro']),
+ F('riscontri','Riscontri oggettivi (tracce, danni, compatibilità con le dichiarazioni)','area'),
+ F('video','Telecamere / videosorveglianza presenti, acquisizioni','area')]},
+{id:'violazioni',t:'Violazioni',rep:'violazioni',add:'Aggiungi violazione',pre:[
+ F('provvedimenti','Provvedimenti adottati','multi',['Ritiro patente','Sospensione patente','Ritiro carta di circolazione','Sequestro del veicolo','Fermo amministrativo','Denuncia / informativa all\'A.G.','Segnalazione alla Prefettura']),
+ F('provv_note','Dettagli provvedimenti','area')],
+ lab:(x,i)=>'Violazione '+(i+1)+(x.articolo?' – art. '+x.articolo:''),f:[
+ F('chi','Trasgressore','persona'),F('veicolo','Veicolo','veicolo'),F('articolo','Articolo CdS e comma'),F('descr','Descrizione','area'),
+ F('importo','Importo (€)'),F('punti','Punti decurtati'),F('verbale','N. verbale di contestazione'),
+ F('contestata','Contestazione','sel',['Contestata immediatamente','Da notificare'])]},
+{id:'chiusura',t:'Chiusura',special:'chiusura',f:[
+ F('ora_fine','Ora fine intervento','time'),F('consegnati','Documenti / moduli consegnati alle parti','area'),
+ F('note_fin','Note finali','area'),F('redattore','Redatto da'),F('firma_op','Firma dell\'operatore','firma')]}
+];
+
+/* ---------- stato ---------- */
+let cur=null,curFoto=[],sez=0,saveT=null;
+const nuovo=()=>({id:uid(),creato:Date.now(),agg:Date.now(),esp:0,f:{data:oggi(),ora_arrivo:''},veicoli:[{_id:uid()}],persone:[],dichiarazioni:[],testimoni:[],misure:[],violazioni:[],schizzo:{objs:[]}});
+function getP(p){return p.split('.').reduce((o,k)=>o==null?o:o[k],cur)}
+function setP(p,val){const ks=p.split('.');let o=cur;for(let i=0;i<ks.length-1;i++)o=o[ks[i]];o[ks[ks.length-1]]=val}
+function salva(){clearTimeout(saveT);saveT=setTimeout(flush,400)}
+async function flush(){clearTimeout(saveT);if(!cur)return;cur.agg=Date.now();await dbPut('verbali',cur)}
+const esportato=v=>v.esp&&v.esp>=v.agg;
+function pnome(v,id,breve){const i=v.persone.findIndex(p=>p._id===id);if(i<0)return '';const p=v.persone[i];
+ const n=((p.cognome||'')+' '+(p.nome||'')).trim()||('Persona '+(i+1));if(breve)return n;
+ const vi=v.veicoli.findIndex(x=>x._id===p.veicolo);return n+(p.ruolo||vi>=0?' ('+[p.ruolo==='Trasportato'?'trasportato':p.ruolo,vi>=0?'veicolo '+LET[vi]:''].filter(Boolean).join(', ')+')':'')}
+const vlet=(v,id)=>{const i=v.veicoli.findIndex(x=>x._id===id);return i<0?'':LET[i]};
+function titolo(v){const f=v.f;return [fmtD(f.data),f.ora_inc,[f.strada,f.civico_km].filter(Boolean).join(' '),f.comune].filter(Boolean).join(' · ')||'Rilievo senza dati'}
+
+/* ---------- home ---------- */
+async function home(){cur=null;
+ $('#top').innerHTML='<div class="hrow"><h1>Rilievo incidenti stradali</h1></div>';
+ const vs=(await dbAll('verbali')).sort((a,b)=>b.agg-a.agg);const daEsp=vs.filter(v=>!esportato(v)).length,esp=vs.length-daEsp;
+ let h=(DB?'':'<div class="warn">Archivio del telefono non disponibile in questa anteprima: i dati restano solo finché la pagina è aperta.</div>')+
+ '<button class="btn blk" data-act="nuovo">+ Nuovo rilievo</button><h2 style="margin-top:16px">Rilievi sul telefono</h2>';
+ if(!vs.length)h+='<p class="hint">Nessun rilievo salvato.</p>';
+ for(const v of vs){h+=`<div class="card vitem" data-apri="${v.id}"><h3><span class="t">${esc(titolo(v))}</span><span class="badge ${esportato(v)?'ok':''}">${esportato(v)?'Esportato':'Da esportare'}</span></h3><div class="hint" style="margin:0">${esc(v.f.natura||'Natura non indicata')} · ${v.veicoli.length} veicoli · ${v.persone.length} persone</div></div>`}
+ h+=`<div class="card"><h3>Fine servizio</h3>
+ <button class="btn blk" data-act="espTutti" ${daEsp?'':'disabled style="opacity:.5"'}>Esporta file per l'ufficio (${daEsp})</button>
+ <button class="btn d blk" data-act="elimEsp" ${esp?'':'disabled style="opacity:.5"'}>Elimina gli esportati (${esp})</button>
+ <button class="btn s blk" data-act="importa">Importa un file esportato</button>
+ <p class="hint">I file esportati finiscono nella cartella Download: copiali sul server col cavo e poi cancellali anche da lì. Versione ${VERSIONE}</p></div>`;
+ $('#app').innerHTML=h;window.scrollTo(0,0)}
+
+/* ---------- editor ---------- */
+async function apri(id,nuovoV){cur=nuovoV||(await dbAll('verbali')).find(v=>v.id===id);if(!cur)return home();
+ cur.persone.forEach(p=>{if(p.ruolo==='Passeggero')p.ruolo='Trasportato'});curFoto=await fotoDi(cur.id);sez=0;if(nuovoV)await flush();history.pushState({e:1},'');editor()}
+function editor(){const s=SEZ[sez];
+ $('#top').innerHTML=`<div class="hrow"><button class="hb" data-act="esci" aria-label="Indietro">←</button><h1>${esc(titolo(cur))}</h1><button class="hb" data-act="menu" aria-label="Menu">⋮</button></div>
+ <div class="tabs">${SEZ.map((x,i)=>`<button class="${i===sez?'on':''}" data-sez="${i}">${esc(x.t)}</button>`).join('')}</div>`;
+ const on=$('.tabs .on');if(on)on.scrollIntoView({inline:'center',block:'nearest'});
+ let h=`<h2>${esc(s.t)}</h2>`;
+ if(s.special==='schizzo')h+=htmlSchizzo();
+ else if(s.special==='foto')h+=htmlFoto();
+ else{
+  if(s.hint)h+=`<p class="hint">${esc(s.hint)}</p>`;
+  if(s.top==='dinamica')h+=`<button class="btn s" data-act="bozza">Proponi bozza dai dati inseriti</button><p class="hint">La bozza raccoglie provenienze, manovre, punto d'urto, tracce e posizioni di quiete già inseriti: va poi completata e corretta dall'operatore.</p>`;
+  if(s.pre)h+='<div class="card">'+flds(s.pre,cur.f,'f')+'</div>';
+  if(s.rep){if(s.hintRep)h+=`<p class="hint">${esc(s.hintRep)}</p>`;
+   cur[s.rep].forEach((x,i)=>{if(s.filtro&&!s.filtro(x,cur))return;h+=`<div class="card"><h3><span>${esc(s.lab(x,i,cur))}</span><button class="btn d sm" data-rm="${s.rep}.${i}">Rimuovi</button></h3>${s.occ?grp(VGR[0],x,i)+grp(VGR[1],x,i)+htmlOcc(x,i)+grp(VGR[2],x,i):flds(s.f,x,s.rep+'.'+i)}</div>`});
+   h+=`<button class="btn s blk" data-add="${s.rep}">+ ${esc(s.add)}</button>`}
+  else h+='<div class="card">'+flds(s.f,cur.f,'f')+'</div>';
+  if(s.special==='chiusura')h+=`<div class="card"><h3>Verbale</h3><button class="btn blk" data-act="testo">Genera testo del verbale</button><button class="btn blk" data-act="esporta">Esporta file per l'ufficio</button><button class="btn s blk" data-act="condividi">Condividi (WhatsApp, mail…)</button><p class="hint">Il file esportato contiene testo, schizzo, foto e firme e si apre con qualsiasi browser.</p></div>`;
+ }
+ $('#app').innerHTML=h+`<div class="nav"><button class="btn s" data-act="prev" ${sez?'':'disabled style="opacity:.4"'}>‹ Indietro</button><button class="btn" data-act="next">${sez<SEZ.length-1?'Avanti ›':'Fine'}</button></div>`;
+ if(s.special==='schizzo')initSchizzo();initDanni();window.scrollTo(0,0)}
+
+const flds=(fs,obj,base)=>fs.filter(f=>!f.se||f.se(obj)).map(f=>fld(f,base+'.'+f.k)).join('');
+const grp=(g,x,i)=>`<div class="occ"><h4>${esc(g.t)}</h4>${flds(g.f,x,'veicoli.'+i)}</div>`;
+function htmlOcc(v,vi){const L=LET[vi];let h=`<div class="occ"><h4>Conducente e trasportati del veicolo ${L}</h4>`;const occ=[];
+ cur.persone.forEach((p,j)=>{if(p.veicolo===v._id)occ.push([p,j])});occ.sort((a,b)=>(isC(b[0])-isC(a[0])));
+ if(!occ.length)h+='<p class="hint">Nessuna persona inserita.</p>';
+ occ.forEach(([p,j])=>{h+=`<div class="sub"><h3><span>${esc(occLab(p))}</span><button class="btn d sm" data-rm="persone.${j}">Rimuovi</button></h3>${flds(OCC,p,'persone.'+j)}</div>`});
+ if(!occ.some(o=>isC(o[0])))h+=`<button class="btn s" data-addp="${v._id}|Conducente">+ Conducente</button>`;
+ return h+`<button class="btn s" data-addp="${v._id}|Trasportato">+ Trasportato</button></div>`}
+const MIC=window.SpeechRecognition||window.webkitSpeechRecognition;
+function fld(f,p){const v=getP(p);let inp;
+ switch(f.t){
+ case 'area':inp=`<div class="row"><textarea data-p="${p}" rows="${f.o||3}">${esc(v)}</textarea>${MIC?`<button class="btn s sm" data-mic="${p}" title="Detta">🎤</button>`:''}</div>`;break;
+ case 'sel':inp=`<select data-p="${p}"><option value=""></option>${f.o.map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select>`;break;
+ case 'nota':return `<p class="hint" style="background:#fff3cd;color:#5c4400;padding:8px;border-radius:6px">${esc(f.l)}</p>`;
+ case 'chk':return `<label class="chk"><input type="checkbox" data-p="${p}" ${v?'checked':''}> ${esc(f.l)}</label>`;
+ case 'multi':return `<fieldset data-mf="${p}"><legend>${esc(f.l)}</legend>${f.o.map(o=>`<label class="chk"><input type="checkbox" data-m="${p}" value="${esc(o)}" ${(v||[]).includes(o)?'checked':''}> ${esc(o)}</label>`).join('')}</fieldset>`;
+ case 'persona':inp=cur.persone.length?`<select data-p="${p}"><option value=""></option>${cur.persone.map(x=>`<option value="${x._id}" ${x._id===v?'selected':''}>${esc(pnome(cur,x._id))}</option>`).join('')}</select>`:'<div class="hint">Inserisci prima le persone nelle schede dei veicoli o in «Pedoni e altri».</div>';break;
+ case 'veicolo':inp=`<select data-p="${p}"><option value=""></option>${cur.veicoli.map((x,i)=>`<option value="${x._id}" ${x._id===v?'selected':''}>Veicolo ${LET[i]}${x.targa?' – '+esc(x.targa):''}</option>`).join('')}</select>`;break;
+ case 'firma':inp=`<div class="firma">${v?`<img src="${v}" alt="firma">`:''}<button class="btn s sm" data-firma="${p}">${v?'Rifai la firma':'Tocca per firmare'}</button>${v?`<button class="btn d sm" data-nofirma="${p}">Cancella</button>`:''}</div>`;break;
+ case 'gps':inp=`<div class="row"><input data-p="${p}" value="${esc(v)}" placeholder="lat, lon"><button class="btn s sm" data-gps="${p}">📍 Rileva</button></div>`;break;
+ case 'time':inp=`<div class="row"><input type="time" data-p="${p}" value="${esc(v)}"><button class="btn s sm" data-now="${p}">Ora</button></div>`;break;
+ case 'date':inp=`<div class="row"><input type="date" data-p="${p}" value="${esc(v)}"><button class="btn s sm" data-today="${p}">Oggi</button></div>`;break;
+ case 'danni':inp=`<canvas class="dn" data-dn="${p}" width="600" height="440"></canvas>`;break;
+ case 'num':inp=`<input type="text" inputmode="decimal" data-p="${p}" value="${esc(v)}">`;break;
+ default:inp=`<input data-p="${p}" value="${esc(v)}" ${/targa|telaio/.test(f.k)?'autocapitalize="characters"':''}>`}
+ return `<div class="fl"><span>${esc(f.l)}</span>${inp}</div>`}
+
+/* ---------- eventi ---------- */
+document.addEventListener('input',e=>{const el=e.target;if(!cur)return;
+ if(el.dataset.p){let val=el.type==='checkbox'?el.checked:el.value;if(/\.targa$|\.telaio$/.test(el.dataset.p))val=val.toUpperCase();setP(el.dataset.p,val);salva()}
+ else if(el.dataset.m){const p=el.dataset.m;setP(p,[...document.querySelectorAll(`[data-m="${p}"]:checked`)].map(x=>x.value));salva()}
+ else if(el.dataset.fc){const f=curFoto.find(x=>x.id===el.dataset.fc);if(f){f.did=el.value;dbPut('foto',f);cur.agg=Date.now();salva()}}});
+document.addEventListener('change',e=>{const el=e.target;if(cur&&(el.tagName==='SELECT'||el.type==='checkbox')&&/^(persone|veicoli|dichiarazioni|testimoni)\./.test(el.dataset.p||'')){
+  const pp=getP(el.dataset.p.replace(/\.[^.]+$/,''));if(/\.ruolo$/.test(el.dataset.p)&&isC(pp)&&cur.persone.filter(x=>x.veicolo===pp.veicolo&&isC(x)).length>1)toast('Attenzione: questo veicolo ha già un conducente');flush();const y=scrollY;editor();scrollTo(0,y)}});
+document.addEventListener('click',async e=>{const b=e.target.closest('button,[data-apri]');if(!b)return;const d=b.dataset;
+ if(d.apri)return apri(d.apri);
+ if(d.sez){await flush();sez=+d.sez;return editor()}
+ if(d.addp){const [vid,ruolo]=d.addp.split('|');cur.persone.push({_id:uid(),veicolo:vid,ruolo});await flush();const y=scrollY;editor();scrollTo(0,y+250);return}
+ if(d.add){cur[d.add].push(d.add==='persone'?{_id:uid(),ruolo:'Pedone'}:{_id:uid()});await flush();const y=scrollY;editor();scrollTo(0,y+300);return}
+ if(d.rm){const [k,i]=d.rm.split('.');const vv=k==='veicoli'?cur.veicoli[+i]:null;const nOcc=vv?cur.persone.filter(p=>p.veicolo===vv._id).length:0;
+  if(!await ask(nOcc?`Rimuovere il veicolo e le ${nOcc} persone a bordo?`:'Rimuovere questo elemento?'))return;if(vv)cur.persone=cur.persone.filter(p=>p.veicolo!==vv._id);cur[k].splice(+i,1);await flush();const y=scrollY;editor();scrollTo(0,y);return}
+ if(d.now){setP(d.now,adesso());salva();b.previousElementSibling.value=adesso();return}
+ if(d.today){setP(d.today,oggi());salva();b.previousElementSibling.value=oggi();return}
+ if(d.gps)return gps(d.gps,b);
+ if(d.firma)return firma(d.firma);
+ if(d.nofirma){if(!await ask('Cancellare la firma?'))return;setP(d.nofirma,'');await flush();const y=scrollY;editor();scrollTo(0,y);return}
+ if(d.mic)return detta(d.mic,b);
+ if(d.delfoto){if(!await ask('Eliminare questa foto?'))return;await dbDel('foto',d.delfoto);curFoto=curFoto.filter(f=>f.id!==d.delfoto);await flush();return editor()}
+ if(d.tool!==undefined)return skTool(d.tool);
+ if(d.sk)return skAct(d.sk);
+ if(d.close)return chiudiModal();
+ switch(d.act){
+ case 'nuovo':return apri(null,nuovo());
+ case 'esci':history.back();return;
+ case 'prev':await flush();sez--;return editor();
+ case 'next':await flush();if(sez<SEZ.length-1){sez++;return editor()}history.back();return;
+ case 'menu':return menu();
+ case 'testo':await flush();return mostraTesto();
+ case 'esporta':await flush();await esporta(cur);return toast('File salvato in Download');
+ case 'condividi':await flush();return condividi(cur);
+ case 'elimina':return eliminaCur();
+ case 'bozza':return bozza();
+ case 'cam':return $('#fCam').click();
+ case 'gal':return $('#fGal').click();
+ case 'espTutti':return espTutti();
+ case 'elimEsp':return elimEsp();
+ case 'importa':return $('#fImp').click();
+ case 'copia':return copia();
+ }});
+window.addEventListener('popstate',async()=>{if(cur){chiudiModal();await flush();home()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
+
+function menu(){modal(`<h3 style="margin-top:0">${esc(titolo(cur))}</h3>
+ <button class="btn blk" data-act="testo">Genera testo del verbale</button>
+ <button class="btn blk" data-act="esporta">Esporta file per l'ufficio</button>
+ <button class="btn s blk" data-act="condividi">Condividi</button>
+ <button class="btn d blk" data-act="elimina">Elimina questo rilievo</button>
+ <button class="btn s blk" data-close="1">Chiudi</button>`)}
+function modal(h){$('#modal').innerHTML=`<div class="bg"><div class="box">${h}</div></div>`;$('#modal .bg').onclick=e=>{if(e.target.classList.contains('bg'))chiudiModal()}}
+function ask(msg,ok='Conferma'){return new Promise(r=>{modal(`<p style="font-size:17px;margin-top:4px">${esc(msg)}</p><button class="btn" id="aOk">${esc(ok)}</button><button class="btn s" id="aNo">Annulla</button>`);
+ $('#aOk').onclick=()=>{chiudiModal();r(true)};$('#aNo').onclick=()=>{chiudiModal();r(false)}})}
+function askText(msg){return new Promise(r=>{modal(`<p style="margin-top:4px">${esc(msg)}</p><input id="aTx"><button class="btn" id="aOk" style="margin-top:8px">Inserisci</button><button class="btn s" id="aNo">Annulla</button>`);
+ const i=$('#aTx');setTimeout(()=>i.focus(),50);$('#aOk').onclick=()=>{chiudiModal();r(i.value.trim())};$('#aNo').onclick=()=>{chiudiModal();r('')}})}
+function chiudiModal(){$('#modal').innerHTML=''}
+async function eliminaCur(){if(!await ask(esportato(cur)?'Eliminare il rilievo dal telefono?':'ATTENZIONE: questo rilievo NON è stato esportato. Eliminarlo comunque?'))return;
+ for(const f of curFoto)await dbDel('foto',f.id);await dbDel('verbali',cur.id);chiudiModal();cur=null;history.back()}
+
+function gps(p,b){if(!navigator.geolocation)return toast('GPS non disponibile');b.textContent='…';
+ navigator.geolocation.getCurrentPosition(pos=>{const c=pos.coords;const v=c.latitude.toFixed(6)+', '+c.longitude.toFixed(6)+' (±'+Math.round(c.accuracy)+' m)';setP(p,v);salva();b.previousElementSibling.value=v;b.textContent='📍 Rileva'},
+ err=>{toast('Posizione non disponibile: '+err.message);b.textContent='📍 Rileva'},{enableHighAccuracy:true,timeout:20000})}
+
+let rec=null;
+function detta(p,b){if(rec){rec.stop();return}const ta=b.previousElementSibling;rec=new MIC();rec.lang='it-IT';rec.continuous=true;rec.interimResults=false;
+ rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal){const t=e.results[i][0].transcript.trim();ta.value=(ta.value?ta.value.replace(/\s*$/,' '):'')+t;setP(p,ta.value);salva()}};
+ rec.onend=()=>{rec=null;b.textContent='🎤';b.classList.add('s');b.classList.remove('d')};
+ rec.onerror=e=>toast(e.error==='network'?'La dettatura richiede la rete: usa il microfono della tastiera':'Dettatura non disponibile');
+ try{rec.start();b.textContent='■';b.classList.remove('s');b.classList.add('d')}catch(e){rec=null}}
+
+
+/* ---------- schema dei danni sul veicolo ---------- */
+const DUE_RUOTE=['Motociclo','Ciclomotore','Velocipede','Monopattino elettrico'],PESANTI=['Autocarro','Autobus','Autoarticolato / autotreno','Macchina agricola'];
+function drawDanni(x,v){const W=600,H=440,cx=300,cy=225;x.fillStyle='#fff';x.fillRect(0,0,W,H);x.strokeStyle='#333';x.fillStyle='#333';x.lineWidth=4;x.lineCap=x.lineJoin='round';
+ x.font='bold 22px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('ANTERIORE',cx,22);x.fillText('POSTERIORE',cx,H-18);
+ x.save();x.translate(60,cy);x.rotate(-Math.PI/2);x.fillText('SINISTRA',0,0);x.restore();x.save();x.translate(W-60,cy);x.rotate(Math.PI/2);x.fillText('DESTRA',0,0);x.restore();
+ const rr=(a,b,w,h,r)=>{x.beginPath();x.roundRect?x.roundRect(a,b,w,h,r):x.rect(a,b,w,h);x.stroke()};
+ if(DUE_RUOTE.includes(v.tipo)){x.lineWidth=5;
+  x.beginPath();x.ellipse(cx,95,22,42,0,0,7);x.stroke();x.beginPath();x.ellipse(cx,355,24,46,0,0,7);x.stroke();
+  x.beginPath();x.moveTo(cx-70,140);x.lineTo(cx+70,140);x.stroke();
+  rr(cx-34,150,68,170,26);}
+ else if(PESANTI.includes(v.tipo)){rr(cx-95,48,190,350,12);x.beginPath();x.moveTo(cx-95,140);x.lineTo(cx+95,140);x.stroke()}
+ else{rr(cx-85,52,170,340,40);x.lineWidth=2;x.beginPath();x.moveTo(cx-70,135);x.quadraticCurveTo(cx,118,cx+70,135);x.moveTo(cx-70,330);x.quadraticCurveTo(cx,345,cx+70,330);x.stroke();x.lineWidth=4}
+ x.fillStyle='#1565c0';x.strokeStyle='#1565c0';x.lineWidth=8;x.beginPath();x.moveTo(cx,290);x.lineTo(cx,195);x.stroke();
+ x.beginPath();x.moveTo(cx,165);x.lineTo(cx-24,205);x.lineTo(cx+24,205);x.closePath();x.fill();
+ (v.danni_pt||[]).forEach((q,i)=>{x.fillStyle='#c62828';x.beginPath();x.arc(q[0]*W,q[1]*H,15,0,7);x.fill();x.fillStyle='#fff';x.font='bold 16px sans-serif';x.fillText(i+1,q[0]*W,q[1]*H+1)})}
+function initDanni(){document.querySelectorAll('canvas[data-dn]').forEach(c=>drawDanni(c.getContext('2d'),getP(c.dataset.dn.replace(/\.[^.]+$/,''))))}
+function danniPng(v){if(!(v.danni_pt||[]).length)return null;const c=document.createElement('canvas');c.width=600;c.height=440;drawDanni(c.getContext('2d'),v);return c.toDataURL('image/png')}
+document.addEventListener('pointerdown',e=>{const c=e.target.closest&&e.target.closest('canvas[data-dn]');if(!c||!cur)return;
+ const r=c.getBoundingClientRect(),q=[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height];const v=getP(c.dataset.dn.replace(/\.[^.]+$/,''));const a=v.danni_pt||(v.danni_pt=[]);
+ const i=a.findIndex(z=>Math.hypot((z[0]-q[0])*600,(z[1]-q[1])*440)<24);if(i>=0)a.splice(i,1);else a.push([+q[0].toFixed(3),+q[1].toFixed(3)]);salva();drawDanni(c.getContext('2d'),v)});
+
+/* ---------- firma ---------- */
+function firma(p){modal(`<h3 style="margin-top:0">Firma</h3><canvas class="fc" id="fc"></canvas><p class="hint">Firmare col dito nel riquadro.</p>
+ <button class="btn" id="fOk">Conferma</button><button class="btn s" id="fCl">Pulisci</button><button class="btn s" data-close="1">Annulla</button>`);
+ const c=$('#fc'),r=c.getBoundingClientRect(),k=2;c.width=r.width*k;c.height=r.height*k;const x=c.getContext('2d');x.lineWidth=2.5*k;x.lineCap=x.lineJoin='round';x.strokeStyle='#0a1f5c';
+ let dn=false,vuota=true;const pt=e=>{const r=c.getBoundingClientRect();return [(e.clientX-r.left)*k,(e.clientY-r.top)*k]};
+ c.onpointerdown=e=>{dn=true;c.setPointerCapture(e.pointerId);x.beginPath();x.moveTo(...pt(e))};
+ c.onpointermove=e=>{if(!dn)return;x.lineTo(...pt(e));x.stroke();vuota=false};
+ c.onpointerup=()=>dn=false;
+ $('#fCl').onclick=()=>{x.clearRect(0,0,c.width,c.height);vuota=true};
+ $('#fOk').onclick=async()=>{if(vuota)return toast('Firma vuota');const o=document.createElement('canvas');o.width=c.width/2;o.height=c.height/2;const ox=o.getContext('2d');ox.fillStyle='#fff';ox.fillRect(0,0,o.width,o.height);ox.drawImage(c,0,0,o.width,o.height);
+  setP(p,o.toDataURL('image/jpeg',0.8));await flush();chiudiModal();const y=scrollY;editor();scrollTo(0,y)}}
+
+/* ---------- foto ---------- */
+function htmlFoto(){let h=`<div class="card"><button class="btn" data-act="cam">📷 Scatta foto</button><button class="btn s" data-act="gal">Dalla galleria</button><p class="hint">Le foto sono numerate in ordine e salvate solo nell'app. Aggiungi una didascalia a ciascuna.</p></div>`;
+ if(!curFoto.length)h+='<p class="hint">Nessuna foto.</p>';
+ curFoto.forEach((f,i)=>{h+=`<div class="card foto"><h3><span>Foto n. ${i+1}</span><span class="hint" style="margin:0">${new Date(f.ora).toLocaleString('it-IT',{dateStyle:'short',timeStyle:'short'})}</span></h3><img src="${f.data}" alt="Foto ${i+1}" loading="lazy">
+ <input data-fc="${f.id}" value="${esc(f.did)}" placeholder="Didascalia (es. veicolo A, lato anteriore sinistro)"><button class="btn d sm" data-delfoto="${f.id}" style="margin-top:6px">Elimina</button></div>`});return h}
+function caricaImg(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),i=new Image();i.onload=()=>{URL.revokeObjectURL(u);res(i)};i.onerror=rej;i.src=u})}
+async function aggiungiFoto(files){if(!cur)return;let n=curFoto.reduce((m,f)=>Math.max(m,f.n),0);
+ for(const file of files){try{const img=await caricaImg(file);const M=1600,k=Math.min(1,M/Math.max(img.naturalWidth,img.naturalHeight));
+  const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  const f={id:uid(),vid:cur.id,n:++n,data:c.toDataURL('image/jpeg',0.82),did:'',ora:new Date(file.lastModified||Date.now()).toISOString()};await dbPut('foto',f);curFoto.push(f)}catch(e){toast('Foto non leggibile')}}
+ await flush();if(SEZ[sez].special==='foto'){editor();scrollTo(0,document.body.scrollHeight)}}
+$('#fCam').onchange=e=>{aggiungiFoto([...e.target.files]);e.target.value=''};
+$('#fGal').onchange=e=>{aggiungiFoto([...e.target.files]);e.target.value=''};
+
+/* ---------- schizzo planimetrico ---------- */
+const SW=1200,SH=900;let skT='mano',skSel=-1,skUndo=[],skDrag=null,skCol='#111111';
+function htmlSchizzo(){const nv=Math.max(cur.veicoli.length,2);
+ return `<div class="sk-tools">
+ ${[['mano','✏️ Mano'],['linea','／ Linea'],['tratt','┅ Tratteggio'],['freccia','➜ Freccia'],['veicolo','🚗 Veicolo'],['pedone','🚶 Pedone'],['urto','✖ Punto d\'urto'],['testo','T Testo'],['sposta','✋ Sposta'],['gomma','⌫ Gomma']].map(([k,l])=>`<button data-tool="${k}" class="${skT===k?'on':''}">${l}</button>`).join('')}
+ </div><div class="sk-tools">
+ <select id="skLab">${LET.slice(0,Math.max(nv,4)).split('').map(l=>`<option>${l}</option>`).join('')}</select>
+ <select id="skKind"><option value="auto">Auto</option><option value="camion">Camion/bus</option><option value="moto">Moto</option><option value="bici">Bici/monopattino</option></select>
+ <select id="skCol"><option value="#111111">Nero</option><option value="#c62828">Rosso</option><option value="#1565c0">Blu</option><option value="#2e7d32">Verde</option><option value="#ef6c00">Arancio</option></select>
+ <button data-sk="rotS">⟲ 15°</button><button data-sk="rotD">⟳ 15°</button><button data-sk="undo">↶ Annulla</button>
+ </div><canvas class="sk" id="sk" width="${SW}" height="${SH}"></canvas>
+ <div class="sk-tools" style="margin-top:6px"><span class="hint" style="margin:6px 4px 0 0">Base:</span><button data-sk="rett">Rettilineo</button><button data-sk="incr">Incrocio</button><button data-sk="rot">Rotatoria</button><button data-sk="curva">Curva</button><button data-sk="pulisci">Pulisci tutto</button></div>
+ <p class="hint">Veicolo: scegli lettera e tipo, poi tocca il punto: il muso è a destra. Con "Sposta" trascini veicoli, pedoni, testi e punti d'urto e poi li ruoti con ⟲ ⟳. Lo schizzo è "non in scala" e finisce nel file esportato.</p>`}
+function skObjs(){return cur.schizzo.objs}
+function skTool(t){skT=t;skSel=-1;document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('on',b.dataset.tool===t));skDraw()}
+function skPush(){skUndo.push(JSON.stringify(skObjs()));if(skUndo.length>60)skUndo.shift()}
+function skSave(){cur.schizzo.objs=skObjs();salva();skDraw()}
+async function skAct(a){const o=skObjs();
+ if(a==='undo'){if(!skUndo.length)return;cur.schizzo.objs=JSON.parse(skUndo.pop());skSel=-1;return skSave()}
+ if(a==='rotS'||a==='rotD'){const s=o[skSel];if(!s||s.r===undefined)return toast('Prima seleziona un elemento con "Sposta"');skPush();s.r=(s.r+(a==='rotS'?-15:15)+360)%360;return skSave()}
+ if(a==='pulisci'){if(!await ask('Cancellare tutto lo schizzo?'))return;skPush();cur.schizzo.objs=[];return skSave()}
+ skPush();const L=(ax,ay,bx,by,dash)=>o.push({t:'linea',a:[ax,ay],b:[bx,by],c:'#555555',dash:!!dash,w:4});
+ if(a==='rett'){L(0,330,SW,330);L(0,570,SW,570);L(0,450,SW,450,1)}
+ if(a==='incr'){L(0,330,450,330);L(750,330,SW,330);L(0,570,450,570);L(750,570,SW,570);L(450,0,450,330);L(750,0,750,330);L(450,570,450,SH);L(750,570,750,SH);L(0,450,450,450,1);L(750,450,SW,450,1);L(600,0,600,330,1);L(600,570,600,SH,1)}
+ if(a==='rot'){o.push({t:'cerchio',x:600,y:450,rr:110,c:'#555555'},{t:'cerchio',x:600,y:450,rr:260,c:'#555555'});L(0,400,340,400);L(0,500,340,500);L(860,400,SW,400);L(860,500,SW,500);L(550,0,550,190);L(650,0,650,190);L(550,710,550,SH);L(650,710,650,SH)}
+ if(a==='curva'){o.push({t:'arco',x:0,y:SH,rr:500,c:'#555555'},{t:'arco',x:0,y:SH,rr:740,c:'#555555'},{t:'arco',x:0,y:SH,rr:620,c:'#555555',dash:true})}
+ skSave()}
+const VD={auto:[150,66],camion:[230,78],moto:[92,34],bici:[80,26]};
+function drawObjs(x,objs,sel){
+ x.lineCap=x.lineJoin='round';
+ objs.forEach((o,i)=>{x.save();x.strokeStyle=x.fillStyle=o.c||'#111';x.lineWidth=o.w||4;x.setLineDash(o.dash?[24,18]:[]);
+ if(o.t==='mano'){x.beginPath();o.pts.forEach((p,j)=>j?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke()}
+ else if(o.t==='linea'||o.t==='freccia'){x.beginPath();x.moveTo(...o.a);x.lineTo(...o.b);x.stroke();
+  if(o.t==='freccia'){const an=Math.atan2(o.b[1]-o.a[1],o.b[0]-o.a[0]);x.setLineDash([]);x.beginPath();x.moveTo(...o.b);x.lineTo(o.b[0]-26*Math.cos(an-0.45),o.b[1]-26*Math.sin(an-0.45));x.lineTo(o.b[0]-26*Math.cos(an+0.45),o.b[1]-26*Math.sin(an+0.45));x.closePath();x.fill()}}
+ else if(o.t==='cerchio'){x.beginPath();x.arc(o.x,o.y,o.rr,0,7);x.stroke()}
+ else if(o.t==='arco'){x.beginPath();x.arc(o.x,o.y,o.rr,-Math.PI/2,0);x.stroke()}
+ else if(o.t==='veicolo'){const [w,h]=VD[o.k]||VD.auto;x.translate(o.x,o.y);x.rotate(o.r*Math.PI/180);x.lineWidth=3;
+  x.fillStyle='#ffffff';x.beginPath();x.roundRect?x.roundRect(-w/2,-h/2,w,h,8):x.rect(-w/2,-h/2,w,h);x.fill();x.stroke();
+  x.fillStyle=o.c;x.beginPath();x.moveTo(w/2-4,0);x.lineTo(w/2-26,-h/2+8);x.lineTo(w/2-26,h/2-8);x.closePath();x.fill();
+  x.rotate(-o.r*Math.PI/180);x.font='bold 40px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle=o.c;x.fillText(o.lab,0,1)}
+ else if(o.t==='pedone'){x.translate(o.x,o.y);x.lineWidth=3;x.fillStyle='#fff';x.beginPath();x.arc(0,0,28,0,7);x.fill();x.stroke();x.fillStyle=o.c;x.font='bold 30px sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('P',0,1);
+  x.rotate(o.r*Math.PI/180);x.beginPath();x.moveTo(42,0);x.lineTo(31,-9);x.lineTo(31,9);x.closePath();x.fill()}
+ else if(o.t==='urto'){x.translate(o.x,o.y);x.lineWidth=6;x.strokeStyle='#c62828';x.beginPath();x.moveTo(-18,-18);x.lineTo(18,18);x.moveTo(18,-18);x.lineTo(-18,18);x.stroke()}
+ else if(o.t==='testo'){x.translate(o.x,o.y);x.rotate((o.r||0)*Math.PI/180);x.font='36px sans-serif';x.textBaseline='middle';x.fillText(o.s,0,0)}
+ x.restore();
+ if(i===sel&&o.x!==undefined){x.save();x.strokeStyle='#1565c0';x.lineWidth=2;x.setLineDash([8,6]);x.beginPath();x.arc(o.x,o.y,o.t==='veicolo'?(VD[o.k]||VD.auto)[0]/2+14:40,0,7);x.stroke();x.restore()}})}
+function drawGrid(x){x.fillStyle='#fff';x.fillRect(0,0,SW,SH);x.strokeStyle='#eef1f5';x.lineWidth=1;for(let i=0;i<=SW;i+=50){x.beginPath();x.moveTo(i,0);x.lineTo(i,SH);x.stroke()}for(let j=0;j<=SH;j+=50){x.beginPath();x.moveTo(0,j);x.lineTo(SW,j);x.stroke()}}
+function skDraw(tmp){const c=$('#sk');if(!c)return;const x=c.getContext('2d');drawGrid(x);drawObjs(x,tmp?skObjs().concat([tmp]):skObjs(),skSel)}
+function skPng(v){const objs=(v.schizzo&&v.schizzo.objs)||[];if(!objs.length)return '';const c=document.createElement('canvas');c.width=SW;c.height=SH;const x=c.getContext('2d');drawGrid(x);drawObjs(x,objs,-1);
+ x.fillStyle='#555';x.font='22px sans-serif';x.fillText('Schizzo planimetrico non in scala',16,SH-16);return c.toDataURL('image/png')}
+function dSeg(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy;let t=l?((p[0]-a[0])*dx+(p[1]-a[1])*dy)/l:0;t=Math.max(0,Math.min(1,t));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)}
+function hit(p,soloPunti){const o=skObjs();for(let i=o.length-1;i>=0;i--){const s=o[i];
+ if(s.x!==undefined&&s.t!=='cerchio'&&s.t!=='arco'){if(Math.hypot(p[0]-s.x,p[1]-s.y)<(s.t==='veicolo'?(VD[s.k]||VD.auto)[0]/2+10:s.t==='testo'?60:34))return i}
+ else if(!soloPunti){if((s.t==='linea'||s.t==='freccia')&&dSeg(p,s.a,s.b)<18)return i;
+  if(s.t==='mano'&&s.pts.some((q,j)=>j&&dSeg(p,s.pts[j-1],q)<18))return i;
+  if((s.t==='cerchio'||s.t==='arco')&&Math.abs(Math.hypot(p[0]-s.x,p[1]-s.y)-s.rr)<18)return i}}return -1}
+function initSchizzo(){const c=$('#sk');$('#skCol').value=skCol;$('#skCol').onchange=e=>skCol=e.target.value;
+ const lv=skObjs().filter(o=>o.t==='veicolo').map(o=>o.lab);const nx=LET.split('').find(l=>!lv.includes(l));if(nx&&[...$('#skLab').options].some(o=>o.value===nx))$('#skLab').value=nx;
+ const pt=e=>{const r=c.getBoundingClientRect();return [(e.clientX-r.left)*SW/r.width,(e.clientY-r.top)*SH/r.height]};
+ c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);const p=pt(e),o=skObjs();
+  if(skT==='mano'){skPush();skDrag={t:'mano',pts:[p],c:skCol,w:4}}
+  else if(['linea','tratt','freccia'].includes(skT)){skPush();skDrag={t:skT==='freccia'?'freccia':'linea',dash:skT==='tratt',a:p,b:p,c:skCol,w:4}}
+  else if(skT==='veicolo'){skPush();o.push({t:'veicolo',x:p[0],y:p[1],r:0,lab:$('#skLab').value,k:$('#skKind').value,c:skCol});skSel=o.length-1;skSave();
+   const s=$('#skLab');if(s.selectedIndex<s.options.length-1)s.selectedIndex++}
+  else if(skT==='pedone'){skPush();o.push({t:'pedone',x:p[0],y:p[1],r:0,c:skCol});skSel=o.length-1;skSave()}
+  else if(skT==='urto'){skPush();o.push({t:'urto',x:p[0],y:p[1]});skSave()}
+  else if(skT==='testo'){askText('Testo da inserire nello schizzo (es. "via Roma", "semaforo", "tracce frenata A")').then(s=>{if(s){skPush();o.push({t:'testo',x:p[0],y:p[1],r:0,s,c:skCol});skSave()}})}
+  else if(skT==='gomma'){const i=hit(p);if(i>=0){skPush();o.splice(i,1);skSel=-1;skSave()}}
+  else if(skT==='sposta'){const i=hit(p,true);skSel=i;if(i>=0){skPush();skDrag={mv:i,dx:p[0]-o[i].x,dy:p[1]-o[i].y}}skDraw()}};
+ c.onpointermove=e=>{if(!skDrag)return;const p=pt(e);
+  if(skDrag.mv!==undefined){const s=skObjs()[skDrag.mv];s.x=p[0]-skDrag.dx;s.y=p[1]-skDrag.dy;skDraw()}
+  else if(skDrag.t==='mano'){skDrag.pts.push(p);skDraw(skDrag)}else{skDrag.b=p;skDraw(skDrag)}};
+ c.onpointerup=()=>{if(!skDrag)return;const d=skDrag;skDrag=null;
+  if(d.mv!==undefined)return skSave();
+  if(d.t==='mano'&&d.pts.length>1)skObjs().push(d);else if(d.a&&Math.hypot(d.b[0]-d.a[0],d.b[1]-d.a[1])>8)skObjs().push(d);else skUndo.pop();skSave()};
+ skDraw()}
+
+/* ---------- bozza della dinamica ---------- */
+async function bozza(){const f=cur.f,L=[],nm=p=>((p.cognome||'')+' '+(p.nome||'')).trim();
+ L.push(`In data ${fmtD(f.data)||'…'} alle ore ${f.ora_inc||'…'} circa, in ${[f.strada,f.civico_km].filter(Boolean).join(' ')||'…'}${f.comune?', comune di '+f.comune:''}, si verificava un sinistro stradale${f.natura?' del tipo «'+f.natura.toLowerCase()+'»':''}${f.config?', in corrispondenza di '+f.config.toLowerCase():''}${f.fondo?', con fondo '+f.fondo.toLowerCase():''}${f.meteo?' e tempo '+f.meteo.toLowerCase():''}.`);
+ cur.veicoli.forEach((v,i)=>{const c=cur.persone.find(p=>p.veicolo===v._id&&p.ruolo==='Conducente');
+  const tr=cur.persone.filter(p=>p.veicolo===v._id&&isT(p));
+  L.push(`Il veicolo ${LET[i]} (${[v.tipo,v.marca,v.modello].filter(Boolean).join(' ')||'…'}${v.targa?' targato '+v.targa:''})${c&&nm(c)?', condotto da '+nm(c):''}, proveniva da ${v.prov||'…'} ed era diretto verso ${v.dir||'…'}; manovra in atto: ${(v.manovra||'…').toLowerCase()}${v.velocita?'; velocità dichiarata/stimata '+v.velocita+' km/h':''}${tr.length?'; a bordo, in qualità di trasportati: '+tr.map(p=>(nm(p)||'…')+(p.posto?' ('+(p.posto==='Altro'?p.posto_altro||'altro':p.posto.toLowerCase())+')':'')).join(', '):''}.`)});
+ cur.persone.filter(p=>p.ruolo==='Pedone').forEach(p=>L.push(`Era coinvolto il pedone ${nm(p)||'…'}.`));
+ if(f.punto_urto)L.push('Il punto d\'urto è stato individuato: '+f.punto_urto+'.');
+ cur.veicoli.forEach((v,i)=>{if(v.urto||v.quiete)L.push(`Il veicolo ${LET[i]}${v.urto?' presentava l\'urto nella parte '+v.urto:''}${v.urto&&v.quiete?' e':''}${v.quiete?' si arrestava in '+v.quiete:''}.`)});
+ if(f.tracce)L.push('Sul piano viabile sono state rilevate: '+f.tracce+'.');
+ if(f.detriti)L.push('Detriti e frammenti: '+f.detriti+'.');
+ L.push('','Dall\'esame dei luoghi, delle tracce, dei danni e dalle dichiarazioni raccolte, si ritiene che il sinistro sia avvenuto con le seguenti modalità: …');
+ const t=L.join('\n');const ta=document.querySelector('[data-p="f.dinamica"]');
+ if(cur.f.dinamica&&!await ask('Il campo contiene già del testo. Aggiungere la bozza in fondo?'))return;
+ cur.f.dinamica=(cur.f.dinamica?cur.f.dinamica+'\n\n':'')+t;ta.value=cur.f.dinamica;salva();ta.focus()}
+
+/* ---------- testo e file esportato ---------- */
+function valTxt(v,f,val){if(val==null||val===''||val===false||(Array.isArray(val)&&!val.length))return null;
+ switch(f.t){case 'chk':return 'Sì';case 'multi':return val.join(', ');case 'persona':return pnome(v,val)||null;case 'sel':return f.k==='posto'&&val==='Altro'?null:String(val);case 'veicolo':return vlet(v,val)?'Veicolo '+vlet(v,val):null;
+ case 'firma':return '[firma acquisita]';case 'danni':return val.length+' punti di danno segnati sullo schema';case 'date':return fmtD(val);default:return String(val)}}
+function blocchi(v,fotos){const out=[];
+ for(const s of SEZ){const B={t:s.t,righe:[],items:[],img:null,firme:[]};
+  const righe=(flds,obj,arr,fir)=>flds.forEach(f=>{if(f.se&&!f.se(obj))return;const t=valTxt(v,f,obj[f.k]);if(t==null)return;if(f.t==='firma'){fir.push({l:f.l,src:obj[f.k]})}else if(f.t==='chk')arr.push([f.l,'Sì']);else arr.push([f.t==='danni'?'Schema dei danni':f.l,t])});
+  if(s.special==='schizzo'){const p=skPng(v);if(p){B.img=p;B.righe.push(['Schizzo planimetrico','allegato (non in scala)'])}}
+  else if(s.special==='foto'){B.foto=fotos;fotos.forEach((f,i)=>B.righe.push(['Foto n. '+(i+1),f.did||'']))}
+  else{if(s.pre)righe(s.pre,v.f,B.righe,B.firme);
+   if(s.occ){v.veicoli.forEach((x,i)=>{const occ=v.persone.filter(p=>p.veicolo===x._id).sort((a,b)=>isC(b)-isC(a));
+     const VB={t:vTitolo(x,i),righe:[],items:[],firme:[]};const g=(gr,img)=>{const it={t:gr.t,righe:[],firme:[]};righe(gr.f,x,it.righe,it.firme);if(img)it.img=img;if(it.righe.length||it.img)VB.items.push(it)};
+     g(VGR[0]);g(VGR[1]);
+     occ.forEach(p=>{const o={t:occLab(p),righe:[],firme:[]};righe(OCC.filter(f=>f.k!=='ruolo'),p,o.righe,o.firme);VB.items.push(o)});
+     g(VGR[2],danniPng(x));if(VB.items.length)out.push(VB)});continue}
+   if(s.rep)v[s.rep].forEach((x,i)=>{if(s.filtro&&!s.filtro(x,v))return;const it={t:s.lab(x,i,v),righe:[],firme:[]};righe(s.f,x,it.righe,it.firme);if(it.righe.length||it.firme.length)B.items.push(it)});
+   else righe(s.f,v.f,B.righe,B.firme)}
+  if(B.righe.length||B.items.length||B.img||B.firme.length)out.push(B)}return out}
+function testoVerbale(v,fotos){let t='RILIEVO DI INCIDENTE STRADALE\n'+titolo(v)+'\n';
+ for(const B of blocchi(v,fotos)){t+='\n== '+B.t.toUpperCase()+' ==\n';B.righe.forEach(([l,x])=>t+=l+(x?': '+x:'')+'\n');
+  B.firme.forEach(f=>t+=f.l+': [firma acquisita]\n');
+  B.items.forEach(it=>{t+='\n-- '+it.t+' --\n';it.righe.forEach(([l,x])=>t+=l+(x?': '+x:'')+'\n');it.firme.forEach(f=>t+=f.l+': [firma acquisita]\n')})}
+ return t}
+let ultimoTesto='';
+function mostraTesto(){ultimoTesto=testoVerbale(cur,curFoto);modal(`<h3 style="margin-top:0">Testo del verbale</h3><button class="btn" data-act="copia">Copia</button><button class="btn s" data-close="1">Chiudi</button><pre class="txt">${esc(ultimoTesto)}</pre>`)}
+async function copia(){try{await navigator.clipboard.writeText(ultimoTesto);toast('Testo copiato')}catch(e){const r=document.createRange();r.selectNodeContents($('pre.txt'));getSelection().removeAllRanges();getSelection().addRange(r);toast('Testo selezionato: usa Copia')}}
+function htmlEsportato(v,fotos){const tr=r=>`<tr><th>${esc(r[0])}</th><td>${esc(r[1]).replace(/\n/g,'<br>')}</td></tr>`;
+ const fir=a=>a.map(f=>`<div class="fi"><div>${esc(f.l)}</div><img src="${f.src}"></div>`).join('');
+ let b='';for(const B of blocchi(v,fotos)){b+=`<h2>${esc(B.t)}</h2>`;
+  if(B.foto){b+=B.foto.map((f,i)=>`<figure><img src="${f.data}"><figcaption>Foto n. ${i+1}${f.did?' – '+esc(f.did):''} <small>(${new Date(f.ora).toLocaleString('it-IT')})</small></figcaption></figure>`).join('');continue}
+  if(B.righe.length)b+=`<table>${B.righe.map(tr).join('')}</table>`;b+=fir(B.firme);
+  if(B.img)b+=`<img class="sk" src="${B.img}">`;
+  B.items.forEach(it=>b+=`<h3>${esc(it.t)}</h3><table>${it.righe.map(tr).join('')}</table>${it.img?`<div class="dn"><div>Schema dei danni</div><img src="${it.img}"></div>`:''}${fir(it.firme)}`)}
+ const dati=JSON.stringify({app:'rilievi-stradali',versione:VERSIONE,verbale:v,foto:fotos}).replace(/</g,'\\u003c');
+ return `<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rilievo incidente – ${esc(titolo(v))}</title>
+<style>body{font:14px/1.45 Arial,sans-serif;max-width:900px;margin:20px auto;padding:0 14px;color:#111}h1{font-size:20px;margin-bottom:2px}h2{font-size:16px;background:#0b3d6e;color:#fff;padding:5px 8px;margin:22px 0 8px}h3{font-size:14px;border-bottom:1px solid #999;margin:14px 0 6px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #ccc;padding:4px 6px;text-align:left;vertical-align:top}th{width:38%;background:#f3f5f8;font-weight:600}img.sk{width:100%;border:1px solid #ccc;margin-top:8px}figure{margin:10px 0;page-break-inside:avoid}figure img{max-width:100%;max-height:600px}figcaption{font-size:13px}.dn{margin:8px 0}.dn img{width:240px;border:1px solid #ccc}.fi{margin:8px 0}.fi img{height:80px;border-bottom:1px solid #333}.meta{color:#555;font-size:12px}@media print{h2{-webkit-print-color-adjust:exact;print-color-adjust:exact}}</style></head><body>
+<h1>Rilievo di incidente stradale</h1><div><b>${esc(titolo(v))}</b></div><div class="meta">Creato il ${new Date(v.creato).toLocaleString('it-IT')} · esportato il ${new Date().toLocaleString('it-IT')} · app v${VERSIONE}</div>${b}
+<script type="application/json" id="dati-rilievo">${dati}<\/script></body></html>`}
+function nomeFile(v){const f=v.f;const s=[f.data,(f.ora_inc||'').replace(':',''),f.comune,f.strada].filter(Boolean).join('_').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w-]+/g,'_').slice(0,70);return 'incidente_'+(s||v.id)+'.html'}
+async function fileDi(v){const fotos=v===cur?curFoto:await fotoDi(v.id);return new File([htmlEsportato(v,fotos)],nomeFile(v),{type:'text/html'})}
+async function esporta(v){const file=await fileDi(v);const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+ v.esp=Date.now();if(v.esp<v.agg)v.esp=v.agg;await dbPut('verbali',v)}
+async function condividi(v){const file=await fileDi(v);
+ if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Rilievo incidente',text:titolo(v)})}catch(e){}}
+ else if(navigator.share){try{await navigator.share({title:'Rilievo incidente',text:testoVerbale(v,[])})}catch(e){}}
+ else toast('Condivisione non disponibile su questo dispositivo')}
+async function espTutti(){const vs=(await dbAll('verbali')).filter(v=>!esportato(v));for(const v of vs){await esporta(v);await new Promise(r=>setTimeout(r,800))}toast(vs.length+' file salvati in Download');home()}
+async function elimEsp(){const vs=(await dbAll('verbali')).filter(esportato);if(!vs.length)return;
+ if(!await ask(`Eliminare dal telefono ${vs.length} rilievi già esportati? Prima assicurati di averli copiati sul server.`))return;
+ for(const v of vs){for(const f of await fotoDi(v.id))await dbDel('foto',f.id);await dbDel('verbali',v.id)}toast('Rilievi eliminati');home()}
+$('#fImp').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;
+ try{const txt=await file.text();const m=/<script type="application\/json" id="dati-rilievo">([\s\S]*?)<\/script>/.exec(txt);const d=JSON.parse(m?m[1]:txt);
+  if(d.app!=='rilievi-stradali'||!d.verbale)throw 0;const esiste=(await dbAll('verbali')).some(v=>v.id===d.verbale.id);
+  if(esiste&&!await ask('Questo rilievo è già presente sul telefono. Sostituirlo con quello del file?'))return;
+  if(esiste)for(const f of await fotoDi(d.verbale.id))await dbDel('foto',f.id);
+  d.verbale.esp=0;d.verbale.agg=Date.now();await dbPut('verbali',d.verbale);for(const f of d.foto||[])await dbPut('foto',f);toast('Rilievo importato');home()}
+ catch(err){toast('File non riconosciuto: serve un file esportato da questa app')}};
+
+/* ---------- avvio ---------- */
+(async()=>{await openDB();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+ home()})();
+</script>
+</body>
+</html>
