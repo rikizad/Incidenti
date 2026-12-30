@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Incidenti</string>
+    <style name="Tema" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">#0b3d6e</item>
+        <item name="android:colorPrimary">#0b3d6e</item>
+        <item name="android:colorAccent">#0b3d6e</item>
+        <item name="android:windowBackground">@android:color/white</item>
+    </style>
+</resources>
