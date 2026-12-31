@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Individuazioni</title>
+<meta name="description" content="Crea fascicoli fotografici in PDF. Le foto restano sul telefono.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1f4e79">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Individuazioni">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{color-scheme:light dark;--bg:#fff;--ink:#14212b;--soft:#50606c;--blu:#1f4e79;--line:#b9c6d0;--desk:#9dc3e6;--nota:#eaf2f9}
+@media(prefers-color-scheme:dark){:root{--bg:#10181f;--ink:#eaf1f6;--soft:#a9bac6;--line:#40515e;--desk:#1b3750;--nota:#1b2a36}}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,Roboto,"Segoe UI",Arial,sans-serif;overflow-x:hidden}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:transparent;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.4}
+:focus-visible{outline:3px solid #f0a030;outline-offset:2px}
+[hidden]{display:none!important}
+.pri{background:var(--blu);color:#fff;border-color:var(--blu);font-weight:600}
+h2{font-size:20px;line-height:1.2;margin:28px 0 10px}
+header{background:var(--blu);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 20px 18px}h1{margin:0;font-size:26px;line-height:1.1}header p{margin:6px 0 0;font-size:15px}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#mod{padding:0 20px 32px;max-width:640px;width:100%;justify-self:end}
+label{display:block;font-size:14px;color:var(--soft);margin-top:10px}
+input[type=text],textarea{display:block;width:100%;min-height:44px;padding:9px 11px;margin-top:3px;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:8px;font-size:16px;resize:vertical;-webkit-appearance:none;appearance:none}
+.r{display:flex;gap:8px;flex-wrap:wrap}.r>*{flex:1 1 0}.seg button[aria-pressed=true]{background:var(--blu);color:#fff;border-color:var(--blu)}
+.pic{margin:8px 0 0;font-size:14px;color:var(--soft)}
+.nota{background:var(--nota);border-radius:10px;padding:12px 14px;margin-top:18px;font-size:15px}
+#msg{min-height:24px;margin:10px 0;color:var(--soft)}
+.f{border-top:1px solid var(--line);padding:16px 0}.f b{display:block;margin-bottom:8px}.f img{display:block;width:100%;height:200px;object-fit:contain;background:var(--desk);border-radius:8px}.f .r{margin-top:8px}.f .r button{padding:6px 4px;font-size:15px}.salto input[type=text]{margin:0;text-align:center}
+.giu{display:block;width:100%;margin-top:10px}
+.fin{width:min(92vw,460px);max-height:86vh;overflow:auto;padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}.fin::backdrop{background:#0009}.fin h2{margin:0 0 8px}.fin p{margin:0 0 12px;overflow-wrap:anywhere}
+#ante{background:var(--desk);padding:0 20px calc(32px + env(safe-area-inset-bottom))}#ante>div{max-width:560px}#pag{display:grid;gap:18px;margin-top:16px}#pag svg{display:block;width:100%;height:auto;background:#fff;box-shadow:0 3px 10px #0005}#salva{width:100%;min-height:54px;font-size:18px}#esito{margin:8px 0 0;min-height:24px}
+@media(max-width:680px){main{grid-template-columns:minmax(0,1fr)}#mod{justify-self:stretch}#ante>div{margin:auto}}
+</style></head><body>
+<header><h1>Individuazioni</h1><p>Fascicolo fotografico in PDF. Le foto restano sul tuo telefono.</p></header>
+<main><section id="mod">
+<div class="nota" id="inst" hidden><b>Installala prima di iniziare</b><br>In Safari tocca <b>Condividi</b> (il quadrato con la freccia in su; se non lo vedi, è dentro i tre puntini), poi <b>Aggiungi alla schermata Home</b>. Da lì in avanti aprila sempre dalla sua icona.</div>
+<h2>Copertina</h2>
+<label for="titolo">Titolo del fascicolo</label><input type="text" id="titolo" maxlength="200" autocomplete="off">
+<label for="sotto">Sottotitolo (facoltativo)</label><input type="text" id="sotto" maxlength="200" autocomplete="off">
+<label for="luogo">Luogo e data (facoltativo)</label><input type="text" id="luogo" maxlength="100" autocomplete="off">
+<label for="autore">Redatto da (facoltativo)</label><input type="text" id="autore" maxlength="100" autocomplete="off">
+<h2>Foto per pagina</h2>
+<div class="r seg" id="seg"><button type="button" data-n="1">1</button><button type="button" data-n="2">2</button><button type="button" data-n="3">3</button><button type="button" data-n="4">4</button><button type="button" data-n="6">6</button></div>
+<p class="pic">2 e 3: una sotto l’altra. 4 e 6: su due colonne. Con 3 puoi aggiungere le righe per la firma.</p>
+<div id="boxf"><p style="margin:14px 0 6px">Righe per la firma accanto a ogni foto</p><div class="r seg" id="segf"><button type="button" data-f="0">Nessuna</button><button type="button" data-f="1">1 riga</button><button type="button" data-f="2">2 righe</button></div><div id="boxe"><label for="et0">Scritta sotto la prima riga</label><input type="text" id="et0" maxlength="60" value="Firma"><div id="boxe1"><label for="et1">Scritta sotto la seconda riga</label><input type="text" id="et1" maxlength="60" value="Firma"></div></div></div>
+<h2>Foto</h2>
+<div class="r"><button type="button" class="pri" id="bcam">Scatta</button><button type="button" class="pri" id="bgal">Dalla galleria</button></div>
+<input type="file" id="cam" accept="image/*" capture="environment" hidden><input type="file" id="gal" accept="image/*" multiple hidden>
+<p id="msg" role="status"></p><div id="lista"></div>
+<button type="button" class="giu" id="agg">+ Aggiungi foto</button>
+<button type="button" class="giu" id="sgal">Salva tutte le foto nella galleria</button>
+<button type="button" class="giu" id="nuovo">Nuovo fascicolo (cancella tutto)</button>
+<p class="pic">Il fascicolo in corso viene salvato da solo sul telefono, ma il telefono può cancellarlo, per esempio se rimuovi l’app: a lavoro finito salva sempre il PDF.</p>
+<p class="pic">Versione 1.0</p>
+<dialog class="fin" id="dagg" aria-labelledby="tagg"><h2 id="tagg">Aggiungi foto</h2><button type="button" class="giu pri" id="acam">Scatta</button><button type="button" class="giu pri" id="agal">Dalla galleria</button><button type="button" class="giu" id="ano">Annulla</button></dialog>
+<dialog class="fin" id="dcon" aria-labelledby="tcon"><h2 id="tcon"></h2><p id="pcon"></p><div id="bcon"></div><p id="econ" role="status" style="margin:10px 0 0"></p><button type="button" class="giu" id="ccon">Chiudi</button></dialog>
+</section>
+<section id="ante"><div><h2>Anteprima del PDF</h2><button type="button" class="pri" id="salva">Crea il PDF</button><p id="esito" role="status"></p><div id="pag"></div></div></section>
+</main>
+<script>{
+const $=i=>document.getElementById(i),NOR=[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584,350,556,350,222,556,333,1000,556,556,333,1000,667,333,1000,350,611,350,350,222,222,333,333,350,556,1000,333,1000,500,333,944,350,500,667,278,333,556,556,556,556,260,556,333,737,370,556,584,333,737,333,400,584,333,333,333,556,537,278,333,333,365,556,834,834,834,611,667,667,667,667,667,667,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,500,556,556,556,556,278,278,278,278,556,556,556,556,556,556,556,584,611,556,556,556,556,500,556,500],GRA=[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584,350,556,350,278,556,500,1000,556,556,333,1000,667,333,1000,350,611,350,350,278,278,500,500,350,556,1000,333,1000,556,333,944,350,500,667,278,333,556,556,556,556,280,556,333,737,370,556,584,333,737,333,400,584,333,333,333,611,556,278,333,333,365,556,834,834,834,611,722,722,722,722,722,722,1000,722,667,667,667,667,278,278,278,278,722,722,778,778,778,778,778,584,778,722,722,722,722,667,667,611,556,556,556,556,556,556,889,556,556,556,556,556,278,278,278,278,611,611,611,611,611,611,611,584,611,611,611,611,611,556,611,556];
+const PL=595.28,PA=841.89,MG=42,SP=16,IL=1.25;
+const X='€\u0081‚ƒ„…†‡ˆ‰Š‹Œ\u008dŽ\u008f\u0090‘’“”•–—˜™š›œ\u009džŸ';
+const cod=c=>{const k=X.indexOf(c);if(k>=0)return 128+k;const n=c.charCodeAt(0);return n<128||(n>159&&n<256)?n:63};
+const enc=s=>[...s.normalize('NFC').replace(/\t/g,' ').replace(/\r/g,'')].map(c=>{const n=cod(c);return n===63?'?':c}).join('');
+const lar=(s,g,c)=>{let t=0;for(const x of s)t+=(g?GRA:NOR)[cod(x)];return t*c/1000};
+function acapo(s,g,c,max){const o=[];if(!s.trim())return o;
+ for(const p of s.trim().split('\n')){let r='';for(let w of enc(p).trim().split(/ +/)){
+  if(r&&lar(r+' '+w,g,c)<=max){r+=' '+w;continue}
+  if(r){o.push(r);r=''}
+  while(lar(w,g,c)>max){let k=1;while(lar(w.slice(0,k+1),g,c)<=max)k++;o.push(w.slice(0,k));w=w.slice(k)}
+  r=w}if(r)o.push(r)}return o}
+let voci=[],per=3,firme=2;
+// Ogni pagina e' un elenco di disegni, usato sia dall'anteprima sia dal PDF
+function pagine(){
+ const T=$('titolo').value.trim()||'Senza titolo',tx=(p,s,g,c,x,y,gr)=>p.push({t:s,g,c,x,y,gr}),ce=(p,s,g,c,y)=>tx(p,s,g,c,(PL-lar(s,g,c))/2,y);
+ const cop=[{b:[28,28,PL-56,PA-56],blu:1}],L=PL-140;let c=32,r=acapo(T,1,c,L);
+ while(c>14&&(r.length>7||T.split(/\s+/).some(w=>lar(enc(w),1,c)>L))){c-=2;r=acapo(T,1,c,L)}
+ let y=PA*.62+r.length*c*IL/2;for(const s of r){y-=c*IL;ce(cop,s,1,c,y)}
+ y-=22;cop.push({b:[PL/2-60,y,120,0],blu:1});y-=14;for(const s of acapo($('sotto').value,0,16,L)){y-=16*IL;ce(cop,s,0,16,y)}
+ const bs=[...acapo($('luogo').value,0,13,L),...acapo($('autore').value,0,13,L)];y=70+bs.length*19.5;for(const s of bs){y-=19.5;ce(cop,s,0,13,y)}
+ const out=[cop],tot=1+Math.ceil(voci.length/per),col=per>3?2:1,ri=per/col,fd=per===3&&firme,W=fd?290:(PL-2*MG-(col-1)*SP)/col,H=(PA-2*MG-30-(ri-1)*SP)/ri;
+ for(let d=0;d<voci.length;d+=per){const p=[];
+  voci.slice(d,d+per).forEach((v,k)=>{const x=fd?PL-MG-W:MG+k%col*(W+SP),top=PA-MG-Math.floor(k/col)*(H+SP),ht=n=>(n+1)*c*IL+2;
+   c=per===1?12:per===2?11:per===6?9:10;let q=acapo(v.testo,0,c,W);while(c>7&&ht(q.length)>H*.35){c-=.5;q=acapo(v.testo,0,c,W)}
+   if(ht(q.length)>H*.6)q=acapo(v.testo.replace(/\n/g,' '),0,c,W);
+   const s=Math.min(W/v.w,(H-ht(q.length)-6)/v.h),w=v.w*s,h=v.h*s,al=q=>x+(W-q)/(fd?1:2),fx=al(w),fy=top-h;
+   p.push({i:v,b:[fx,fy,w,h]},{b:[fx,fy,w,h]});let y=fy-6-c;const n='Foto n. '+(d+k+1);tx(p,n,1,c,al(lar(n,1,c)),y);
+   for(const l of q){y-=c*IL;tx(p,l,0,c,al(lar(l,0,c)),y)}
+   if(fd)for(let j=0;j<firme;j++){let yf=top-H/2+(firme-1)*36-j*72;p.push({b:[MG,yf,190,0]});yf-=1;for(const e of acapo($('et'+j).value,0,9,190)){yf-=11;tx(p,e,0,9,MG+(190-lar(e,0,9))/2,yf)}}});
+  const n=`Pagina ${out.length+1} di ${tot}`,ln=lar(n,0,8.5),t=acapo(T,0,8.5,PL-2*MG-ln-40);
+  tx(p,n,0,8.5,PL-MG-ln,MG-8,1);tx(p,t[0]+(t.length>1?'...':''),0,8.5,MG,MG-8,1);out.push(p)}
+ return out}
+function svg(p,i){const N='http://www.w3.org/2000/svg',e=(n,a)=>{const x=document.createElementNS(N,n);for(const k in a)x.setAttribute(k,a[k]);return x};
+ const s=e('svg',{viewBox:`0 0 ${PL} ${PA}`,role:'img','aria-label':i?'Pagina '+(i+1):'Copertina'});
+ for(const o of p){if(o.t!==undefined){const t=e('text',{x:o.x,y:PA-o.y,'font-size':o.c,'font-family':'Helvetica,Arial,sans-serif','font-weight':o.g?700:400,fill:o.gr?'#666':'#000',textLength:Math.max(1,lar(o.t,o.g,o.c))});t.textContent=o.t;s.append(t);continue}
+  const[x,y,w,h]=o.b;if(o.i)s.append(e('image',{href:o.i.url,x,y:PA-y-h,width:w,height:h,preserveAspectRatio:'none'}));
+  else s.append(e('path',{d:`M${x} ${PA-y}h${w}v${-h}h${-w}z`,fill:'none',stroke:o.blu?'#1f4e79':'#999','stroke-width':o.blu?1.5:.5}))}
+ return s}
+function pdf(){const parti=[],off=[];let pos=0;const by=s=>Uint8Array.from(s,cod),put=b=>{if(typeof b==='string')b=by(b);parti.push(b);pos+=b.length},f=v=>v.toFixed(2)+' ';
+ const obj=s=>{off.push(pos);put(off.length+' 0 obj\n'+s+'\nendobj\n')},flu=(d,b)=>{off.push(pos);put(`${off.length} 0 obj\n<< ${d} /Length ${b.length} >>\nstream\n`);put(b);put('\nendstream\nendobj\n')};
+ const P=pagine(),base=5+voci.length;put('%PDF-1.4\n%éèàù\n');obj('<< /Type /Catalog /Pages 2 0 R /Lang (it-IT) >>');
+ obj(`<< /Type /Pages /Count ${P.length} /Kids [${P.map((_,i)=>base+i*2+' 0 R').join(' ')}] >>`);
+ for(const n of['Helvetica','Helvetica-Bold'])obj(`<< /Type /Font /Subtype /Type1 /BaseFont /${n} /Encoding /WinAnsiEncoding >>`);
+ for(const v of voci)flu(`/Type /XObject /Subtype /Image /Width ${v.w} /Height ${v.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode`,v.jpg);
+ P.forEach((p,i)=>{let s='',im='';for(const o of p){if(o.t!==undefined)s+=`${o.gr?.4:0} g BT /${o.g?'B':'N'} ${f(o.c)}Tf ${f(o.x)}${f(o.y)}Td (${o.t.replace(/[\\()]/g,'\\$&')}) Tj ET\n`;
+   else if(o.i){const k=voci.indexOf(o.i);im+=`/F${k} ${5+k} 0 R `;s+=`q ${f(o.b[2])}0 0 ${f(o.b[3])}${f(o.b[0])}${f(o.b[1])}cm /F${k} Do Q\n`}
+   else s+=`${o.blu?'0.12 0.31 0.47 RG 1.5':'0.6 G 0.5'} w ${o.b.map(f).join('')}re S\n`}
+  obj(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PL} ${PA}] /Resources << /Font << /N 3 0 R /B 4 0 R >> /XObject << ${im}>> >> /Contents ${base+i*2+1} 0 R >>`);flu('',by(s))});
+ const x=pos;put(`xref\n0 ${off.length+1}\n0000000000 65535 f \n${off.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<< /Size ${off.length+1} /Root 1 0 R >>\nstartxref\n${x}\n%%EOF\n`);
+ return new Blob(parti,{type:'application/pdf'})}
+
+// Memoria sul telefono: "stato" = testi e ordine, "foto" = copie per il PDF, "orig" = foto originali
+const CAMPI=['titolo','sotto','luogo','autore','et0','et1'];
+let dbp=null;const db=()=>dbp||(dbp=new Promise((s,n)=>{const r=indexedDB.open('individuazioni',1);r.onupgradeneeded=()=>{for(const k of['stato','foto','orig'])r.result.createObjectStore(k)};r.onsuccess=()=>{r.result.onclose=()=>dbp=null;s(r.result)};r.onerror=()=>{dbp=null;n(r.error)}}));
+const scrivi=async f=>{const d=await db();return new Promise((s,n)=>{const t=d.transaction(['stato','foto','orig'],'readwrite');f(t);t.oncomplete=s;t.onerror=t.onabort=()=>n(t.error)})};
+const leggi=async(k,id)=>{const d=await db();return new Promise((s,n)=>{const r=d.transaction(k).objectStore(k).get(id);r.onsuccess=()=>s(r.result);r.onerror=()=>n(r.error)})};
+const avviso=()=>{$('msg').textContent='Attenzione: il telefono non riesce a salvare il fascicolo in corso. Crea il PDF prima di chiudere l’app.'};
+let ts,pronto=false;
+const stato=()=>({per,firme,campi:Object.fromEntries(CAMPI.map(i=>[i,$(i).value])),voci:voci.map(v=>({id:v.id,testo:v.testo}))});
+const subito=()=>{clearTimeout(ts);if(!pronto)return Promise.resolve();const s=stato();return scrivi(t=>t.objectStore('stato').put(s,'corrente')).catch(avviso)};
+const memo=()=>{clearTimeout(ts);ts=setTimeout(subito,300)};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)subito()});addEventListener('pagehide',subito);
+
+let tm;const ante=()=>{memo();clearTimeout(tm);tm=setTimeout(()=>$('pag').replaceChildren(...pagine().map(svg)),200)};
+const el=(n,a,...k)=>{const x=Object.assign(document.createElement(n),a);x.append(...k);return x};
+function salto(i,mv){const n=el('input',{type:'text',inputMode:'numeric',maxLength:4,placeholder:'1-'+voci.length});n.setAttribute('aria-label','Nuovo numero per la foto '+(i+1));
+ const vai=()=>{const k=/^\d+$/.test(n.value.trim())?+n.value:0;if(k<1||k>voci.length){n.value='';n.placeholder='da 1 a '+voci.length;n.focus();return}
+  if(k-1!==i)mv(k-1);$('lista').children[k-1].scrollIntoView({block:'start'})};
+ n.onkeydown=e=>{if(e.key==='Enter')vai()};
+ return el('div',{className:'r salto'},el('button',{type:'button',textContent:'Sposta al n.',onclick:vai}),n)}
+function lista(){
+ document.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===per));
+ document.querySelectorAll('#segf button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.f===firme));$('boxf').hidden=per!==3;$('boxe').hidden=!firme;$('boxe1').hidden=firme<2;
+ $('agg').hidden=$('sgal').hidden=!voci.length;
+ $('msg').textContent=voci.length===1?'1 foto inserita':voci.length?voci.length+' foto inserite':'Nessuna foto inserita';
+ $('lista').replaceChildren(...voci.map((v,i)=>{const b=(t,f,d)=>el('button',{type:'button',textContent:t,disabled:!!d,onclick:f}),mv=j=>{voci.splice(j,0,voci.splice(i,1)[0]);lista()};
+  const a=el('textarea',{id:'c'+i,rows:2,maxLength:600,value:v.testo,oninput:()=>{v.testo=a.value;ante()}});
+  return el('div',{className:'f'},el('b',{textContent:'Foto n. '+(i+1)}),el('img',{src:v.url,alt:'Foto '+(i+1)}),el('label',{htmlFor:'c'+i,textContent:'Commento o intestazione'}),a,
+   el('div',{className:'r'},b('Su',()=>mv(i-1),!i),b('Giù',()=>mv(i+1),i===voci.length-1),b('Ruota',()=>ruota(v)),b('Elimina',()=>{if(!confirm('Eliminare la foto n. '+(i+1)+' dal fascicolo?'))return;voci.splice(i,1);URL.revokeObjectURL(v.url);lista();subito().then(()=>scrivi(t=>{t.objectStore('foto').delete(v.id);t.objectStore('orig').delete(v.id)})).catch(()=>{})})),...(voci.length>1?[salto(i,mv)]:[]))}));
+ ante()}
+const tela=(w,h)=>{const c=el('canvas',{width:w,height:h});return[c,c.getContext('2d')]};
+const blob=(c,q)=>new Promise((s,n)=>c.toBlob(b=>b?s(b):n(Error('immagine')),'image/jpeg',q));
+const carica=u=>new Promise((s,n)=>{const i=new Image;i.onload=()=>s(i);i.onerror=n;i.src=u});
+// Da un'immagine: copia per il PDF (lato lungo 2000) e miniatura leggera per lo schermo
+async function copie(im,W,H,gira){const k=Math.min(1,2000/Math.max(W,H)),w=Math.round(W*k),h=Math.round(H*k),[c,g]=gira?tela(h,w):tela(w,h);
+ g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);if(gira){g.translate(h,0);g.rotate(Math.PI/2)}g.drawImage(im,0,0,w,h);
+ const m=Math.min(1,700/Math.max(c.width,c.height)),[c2,g2]=tela(Math.round(c.width*m),Math.round(c.height*m));g2.drawImage(c,0,0,c2.width,c2.height);
+ const o={w:c.width,h:c.height,jpg:new Uint8Array(await(await blob(c,.88)).arrayBuffer()),mini:new Uint8Array(await(await blob(c2,.8)).arrayBuffer())};c.width=c.height=c2.width=c2.height=0;return o}
+const jb=b=>URL.createObjectURL(new Blob([b],{type:'image/jpeg'}));
+async function ruota(v){const u=jb(v.jpg);try{const i=await carica(u),n=await copie(i,i.naturalWidth,i.naturalHeight,1);URL.revokeObjectURL(v.url);Object.assign(v,{w:n.w,h:n.h,jpg:n.jpg,url:jb(n.mini)});lista();await scrivi(t=>t.objectStore('foto').put(n,v.id)).catch(avviso)}finally{URL.revokeObjectURL(u)}}
+let occupato=false;
+async function aggiungi(e){const ff=[...e.target.files];e.target.value='';if(!ff.length||occupato)return;occupato=true;let ko=0,mem=true,k=0;
+ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+ for(const f of ff){$('msg').textContent=`Caricamento foto ${++k} di ${ff.length}…`;const u=URL.createObjectURL(f);
+  try{const i=await carica(u),n=await copie(i,i.naturalWidth,i.naturalHeight),id=Date.now()+'-'+Math.random().toString(36).slice(2,8);
+   const o={tipo:f.type||'image/jpeg',dati:await f.arrayBuffer()};
+   try{await scrivi(t=>{t.objectStore('foto').put(n,id);t.objectStore('orig').put(o,id)})}catch{mem=false}
+   voci.push({id,w:n.w,h:n.h,jpg:n.jpg,url:jb(n.mini),testo:''})}catch{ko++}URL.revokeObjectURL(u)}
+ occupato=false;lista();if(ko)$('msg').textContent+='. Non caricate, formato non leggibile: '+ko;if(!mem)avviso()}
+$('bcam').onclick=()=>$('cam').click();$('bgal').onclick=()=>$('gal').click();$('cam').onchange=$('gal').onchange=aggiungi;
+$('agg').onclick=()=>$('dagg').showModal();$('ano').onclick=()=>$('dagg').close();
+$('acam').onclick=()=>{$('dagg').close();$('cam').click()};$('agal').onclick=()=>{$('dagg').close();$('gal').click()};
+
+// Consegna dei file: menu Condividi del telefono, altrimenti scaricamento
+const nome=()=>$('titolo').value.replace(/[^\p{L}\p{N} _-]/gu,' ').replace(/\s+/g,' ').trim().slice(0,60).trim()||'Fascicolo';
+const puo=f=>{try{return!!(navigator.canShare&&navigator.canShare({files:f}))}catch{return false}};
+function scarica(f){for(const x of f){const u=URL.createObjectURL(x),a=el('a',{href:u,download:x.name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}}
+function consegna(tit,txt,gruppi){$('tcon').textContent=tit;$('pcon').textContent=txt;$('econ').textContent='';
+ $('bcon').replaceChildren(...gruppi.map(([et,f])=>el('button',{type:'button',className:'giu pri',textContent:et,onclick:async()=>{
+  if(!puo(f)){scarica(f);$('econ').textContent='File scaricato.';return}
+  try{await navigator.share({files:f});$('econ').textContent='Fatto.'}catch(e){if(e&&e.name==='AbortError')$('econ').textContent='Non hai scelto dove salvare: puoi riprovare.';else{scarica(f);$('econ').textContent='Il menu Condividi non si è aperto: ho provato a scaricare il file.'}}}})));
+ if(!$('dcon').open)$('dcon').showModal();$('dcon').scrollTop=0}
+$('ccon').onclick=()=>$('dcon').close();$('dcon').onclose=()=>$('bcon').replaceChildren();
+$('salva').onclick=()=>{const E=$('esito');E.textContent='';if(occupato){E.textContent='Aspetta che le foto finiscano di caricarsi.';return}if(!$('titolo').value.trim()){E.textContent='Scrivi prima il titolo di copertina.';$('titolo').focus();return}if(!voci.length){E.textContent='Inserisci almeno una foto.';return}
+ const senza=voci.map((v,i)=>v.testo.trim()?0:i+1).filter(Boolean),f=new File([pdf()],nome()+'.pdf',{type:'application/pdf'});
+ consegna('PDF pronto',(senza.length?(senza.length===1?'Attenzione: manca il commento alla foto n. ':'Attenzione: manca il commento alle foto n. ')+senza.join(', ')+'. ':'')+'Per conservarlo sul telefono scegli “Salva su File”. Dallo stesso menu puoi mandarlo con WhatsApp o Mail.',[['Salva o condividi il PDF',[f]]])};
+$('sgal').onclick=async()=>{if(occupato)return;$('msg').textContent='Preparo le foto…';const f=[],t=nome();let manca=0;
+ for(const[i,v]of voci.entries()){let o=null;try{o=await leggi('orig',v.id)}catch{}if(!o)manca++;const tipo=o?o.tipo:'image/jpeg',est=/png/.test(tipo)?'png':/hei/.test(tipo)?'heic':/webp/.test(tipo)?'webp':'jpg';f.push(new File([o?o.dati:v.jpg],`${t} - Foto ${String(i+1).padStart(2,'0')}.${est}`,{type:tipo}))}
+ const g=[];for(let d=0;d<f.length;d+=10){const p=f.slice(d,d+10);g.push([f.length>10?`Salva le foto da ${d+1} a ${d+p.length}`:'Salva le foto',p])}
+ $('msg').textContent=voci.length+' foto nel fascicolo';consegna('Foto nella galleria','Nel menu che si apre scegli “Salva immagini”.'+(f.length>10?' Le foto sono divise in gruppi da 10: premi un pulsante alla volta.':'')+(manca?' Di '+manca+' foto è disponibile solo la copia ridotta.':''),g)};
+
+for(const i of CAMPI)$(i).oninput=ante;
+$('segf').onclick=e=>{const f=e.target.dataset.f;if(f){firme=+f;lista()}};
+$('seg').onclick=e=>{const n=+e.target.dataset.n;if(n){per=n;lista()}};
+$('nuovo').onclick=()=>{if(occupato||!confirm('Cancellare testi e foto del fascicolo in corso? Se ti serve, salva prima il PDF.'))return;
+ voci.forEach(v=>URL.revokeObjectURL(v.url));voci=[];for(const i of['titolo','sotto','luogo','autore'])$(i).value='';lista();$('esito').textContent='';
+ scrivi(t=>{t.objectStore('foto').clear();t.objectStore('orig').clear()}).then(subito).catch(avviso);scrollTo(0,0)};
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+$('inst').hidden=!ios||navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+(async()=>{occupato=true;$('msg').textContent='Apro il fascicolo…';let perse=0,err=false;
+ try{const s=await leggi('stato','corrente');if(s){per=s.per;firme=s.firme;for(const i of CAMPI)if(s.campi[i]!==undefined)$(i).value=s.campi[i];
+  for(const x of s.voci){const n=await leggi('foto',x.id);if(n)voci.push({id:x.id,testo:x.testo,w:n.w,h:n.h,jpg:n.jpg,url:jb(n.mini)});else perse++}}}catch{err=true}
+ pronto=!err;occupato=false;lista();if(perse)$('msg').textContent+='. Non più disponibili sul telefono: '+perse;if(err)avviso()})();
+if('serviceWorker'in navigator&&location.protocol==='https:'||location.hostname==='127.0.0.1')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}</script></body></html>
